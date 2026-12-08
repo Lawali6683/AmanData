@@ -103,27 +103,31 @@
       ]
     }
     </script>
+    
+    
     <script>
-        (function () {
-            var p = new URLSearchParams(window.location.search);
-            var ua = navigator.userAgent || '';
-            var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || window.matchMedia('(display-mode: window-controls-overlay)').matches;
-            var ref = '';
-            if (window.location.pathname.indexOf('/ref/') !== -1) {
-                var parts = window.location.pathname.split('/ref/');
-                if (parts[1]) ref = parts[1].replace('/', '');
-            } else if (p.has('ref')) {
-                ref = p.get('ref');
-            }
-            var target = ref ? 'register.html?ref=' + encodeURIComponent(ref) : 'register.html';
-            var app = p.get('mode') === 'app' || ua.indexOf('AmanDataAppInside') !== -1 || standalone;
-            window.__amd = { target: target, standalone: standalone, app: app };
-            if (app) {
-                window.location.replace(target);
-                return;
-            }
-        })();
-    </script>
+    (function () {
+        var p = new URLSearchParams(window.location.search);
+        var ua = navigator.userAgent || '';
+        var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || window.matchMedia('(display-mode: window-controls-overlay)').matches;
+        var ref = '';
+        if (window.location.pathname.indexOf('/ref/') !== -1) {
+            var parts = window.location.pathname.split('/ref/');
+            if (parts[1]) ref = parts[1].split('/')[0];
+        } else if (p.has('ref')) {
+            ref = p.get('ref');
+        }
+        var target = ref ? '/register.html?ref=' + encodeURIComponent(ref) : 'register.html';
+        var app = p.get('mode') === 'app' || ua.indexOf('AmanDataAppInside') !== -1 || standalone;
+        window.__amd = { target: target, standalone: standalone, app: app };
+        if (app || ref) {
+            window.location.replace(target);
+            return;
+        }
+    })();
+</script>
+    
+    
     <style>
         .scene { position: fixed; inset: 0; z-index: 99999; background: #001233; transition: opacity 0.4s ease, visibility 0.4s ease; }
         .scene.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -1191,8 +1195,9 @@
             <img src="image/whatsapp.png" alt="WhatsApp Support" class="pd-wa-icon" draggable="false">
         </a>
     </div>
-
-    <script>
+    
+    
+<script>
         function handleStore(el) {
             var url = el.getAttribute('data-url');
             if (url && url !== '' && url !== '#') {
@@ -1513,5 +1518,6 @@
             }
         })();
     </script>
+    
 </body>
 </html>
