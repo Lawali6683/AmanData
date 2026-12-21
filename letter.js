@@ -1,6 +1,7 @@
 import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
+import { initLetterhead } from './letterhead.js';
 
 (function () {
     mountShell();
@@ -9,8 +10,6 @@ import { requireSession } from './auth.js';
     const $ = (s) => document.querySelector(s);
     const on = (s, name, fn) => { const n = $(s); if (n) n.addEventListener(name, fn); };
     const TABLE = 'worker_ids';
-    const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    const DEF = '<p>Date: ' + date + '</p><br><p>The Manager,<br>.....................................</p><br><p><b>SUBJECT: ..........................................</b></p><br><p>Dear Sir/Madam,</p><br><p>Write your letter here.</p><br><p>Yours faithfully,</p>';
     const pdfCache = {};
     let view = 'home';
     let cur = '';
@@ -23,64 +22,11 @@ import { requireSession } from './auth.js';
         ['home', 'letter', 'idapp'].forEach((x) => { $('#' + x).hidden = x !== id; });
         $('#fab').hidden = id !== 'idapp';
         window.scrollTo(0, 0);
-        fit();
-    }
-
-    function fit() {
-        const sh = $('#sheet');
-        const z = Math.min(1, ($('#sw').clientWidth - 24) / 794);
-        sh.style.transform = z < 1 ? 'scale(' + z + ')' : '';
-        $('#sw').style.height = z < 1 && !$('#letter').hidden ? (1123 * z + 24) + 'px' : '';
     }
 
     async function snap(el, scale) {
         const canvas = await window.html2canvas(el, { scale: scale || 2, useCORS: true, backgroundColor: '#ffffff' });
         return canvas.toDataURL('image/jpeg', 0.95);
-    }
-
-    async function letterPdf() {
-        const sh = $('#sheet');
-        const keep = sh.style.transform;
-        sh.style.transform = '';
-        const full = !$('#full').hidden;
-        const parent = sh.parentNode;
-        if (full) document.body.appendChild(sh);
-        const img = await snap(sh, 2);
-        if (full) parent.appendChild(sh);
-        sh.style.transform = keep;
-        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-        pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
-        pdf.save('AmanData-Letter.pdf');
-    }
-
-    function viewLetter() {
-        const sh = $('#sheet');
-        sh.style.transform = '';
-        $('#fc').appendChild(sh);
-        $('#full').hidden = false;
-        const z = Math.min(1, (window.innerWidth - 28) / 794);
-        sh.style.transform = z < 1 ? 'scale(' + z + ')' : '';
-        $('#fc').style.cssText = 'height:' + (1123 * z) + 'px;width:' + (794 * z) + 'px;margin:0 auto';
-    }
-
-    function closeFull() {
-        $('#sw').appendChild($('#sheet'));
-        $('#full').hidden = true;
-        fit();
-    }
-
-    function editLetter() {
-        const b = $('#body');
-        const onNow = !b.classList.contains('ed');
-        b.classList.toggle('ed', onNow);
-        b.contentEditable = onNow;
-        $('#lEdit').textContent = onNow ? 'Done' : 'Edit';
-        if (onNow) b.focus();
-    }
-
-    async function newLetter() {
-        const ok = await confirmDialog({ title: 'New letter', html: 'Start a new blank letter?', okLabel: 'Yes', noLabel: 'Cancel' });
-        if (ok) $('#body').innerHTML = DEF;
     }
 
     async function uploadToImgur(file) {
@@ -107,6 +53,7 @@ import { requireSession } from './auth.js';
         cur = '';
         ['fn', 'ad', 'pn', 'em', 'po'].forEach((i) => { $('#' + i).value = ''; });
         $('#ph').value = '';
+        $('#phName').textContent = '';
         $('#pv').style.backgroundImage = '';
         $('#pv').innerHTML = '<i class="fa-solid fa-camera"></i>';
         $('#ft').textContent = 'New Worker ID';
@@ -316,27 +263,23 @@ import { requireSession } from './auth.js';
     }
 
     function bind() {
-        $('#body').innerHTML = DEF;
-        new window.QRCode($('#lqr'), { text: 'https://amandata.com.ng', width: 160, height: 160, colorDark: '#031642', colorLight: '#ffffff' });
         on('#goLetter', 'click', (e) => { e.preventDefault(); show('letter'); });
         on('#goId', 'click', (e) => { e.preventDefault(); show('idapp'); });
         on('#btnBack', 'click', () => { if (view === 'home') window.location.href = 'admin.html'; else show('home'); });
-        on('#lPdf', 'click', letterPdf);
-        on('#fPdf', 'click', letterPdf);
-        on('#lView', 'click', viewLetter);
-        on('#fClose', 'click', closeFull);
-        on('#lEdit', 'click', editLetter);
-        on('#lNew', 'click', newLetter);
         on('#sv', 'click', save);
         on('#cn', 'click', resetForm);
         on('#rNew', 'click', resetForm);
         on('#rPdf', 'click', () => dlPdf(cur));
         on('#rMail', 'click', () => mail(cur));
         on('#rShare', 'click', () => share(cur));
+        initLetterhead();
+        on('#phBtn', 'click', () => $('#ph').click());
+        on('#pv', 'click', () => $('#ph').click());
         on('#fab', 'click', openRecs);
         on('#ovx', 'click', closeOv);
         on('#ph', 'change', (e) => {
             const f = e.target.files[0];
+            $('#phName').textContent = f ? f.name : '';
             if (!f) return;
             $('#pv').style.backgroundImage = 'url(' + URL.createObjectURL(f) + ')';
             $('#pv').innerHTML = '';
@@ -351,12 +294,11 @@ import { requireSession } from './auth.js';
             else if (a === 'mail') mail(code);
             else if (a === 'del') delRec(code);
         });
-        window.addEventListener('resize', fit);
     }
 
     async function initialize() {
         try {
-            const session = await requireSession();
+            const session = await requireSession({ anyUser: true });
             if (!session) return;
             bind();
             show('home');
