@@ -8,40 +8,78 @@
 <link rel="stylesheet" href="uix.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 [hidden]{display:none!important}
+html,body{max-width:100%;overflow-x:hidden}
+#appContainer>section,#appContainer>section .form-card{width:100%;max-width:100%;box-sizing:border-box}
+#appContainer>section>.form-card,#lhForm>.form-card{margin-bottom:14px}
+#appContainer input,#appContainer select,#appContainer textarea{width:100%;max-width:100%;box-sizing:border-box;font-family:inherit}
+#appContainer textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:600px){.grid2{grid-template-columns:1fr 1fr;gap:0 12px}}
+.hint{font-size:12px;opacity:.7;margin-top:4px;display:block}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.sb{border:0;background:#0a3fbf;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px}
-.sb.o{background:#fff;color:#0a3fbf;border:1.5px solid #0a3fbf}.sb.r{background:#c62828}.sb.g{background:#1b8a4b}
-.sw{overflow:auto;background:#cfdcf2;padding:12px;border-radius:12px}
-#sheet{width:794px;height:1123px;background:#fff;color:#0b1b3a;position:relative;margin:0 auto;overflow:hidden;transform-origin:top left;font-family:Segoe UI,Roboto,Arial,sans-serif}
-#sheet .hd{position:absolute;top:0;left:0;right:0;height:150px;background:#fff}
-#sheet .hd:before{content:"";position:absolute;top:0;left:0;width:100%;height:150px;background:linear-gradient(115deg,transparent 62%,#0a3fbf 62.2%,#00b8f0 100%)}
-#sheet .hd:after{content:"";position:absolute;top:0;left:0;width:100%;height:10px;background:linear-gradient(90deg,#031642,#0a3fbf,#00b8f0)}
-#sheet .hd img{position:absolute;left:50px;top:34px;height:70px;z-index:2}
-#sheet .hd div{position:absolute;right:46px;top:44px;color:#fff;text-align:right;font-size:12px;line-height:1.7;z-index:2}
-#sheet .hd div b{font-size:15px;letter-spacing:2px}
-#body{position:absolute;top:190px;left:60px;right:60px;bottom:290px;font-size:15px;line-height:1.7;outline:none;overflow:hidden}
-#body.ed{outline:2px dashed #00b8f0;background:#f4faff}
-#sheet .sg{position:absolute;left:60px;bottom:190px;font-size:13px;line-height:1.5}
-#sheet .sg img{height:62px;display:block}
-#sheet .stp{position:absolute;right:70px;bottom:170px;height:110px;opacity:.9}
-#sheet .ft{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(100deg,#031642,#0a3fbf 70%,#00b8f0);color:#fff;padding:24px 50px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;line-height:1.8}
-#sheet .ft:before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px;background:linear-gradient(90deg,#00b8f0,#0a3fbf)}
-#sheet .qb{background:#fff;padding:5px;border-radius:8px;text-align:center;color:#031642;font-size:9px;font-weight:700}
-#sheet .qb div{width:80px;height:80px}#sheet .qb img,#sheet .qb canvas{width:80px!important;height:80px!important}
-.up{display:flex;align-items:center;gap:14px}
-.up .pv{width:92px;height:92px;border-radius:50%;background:#dce8ff center/cover;display:flex;align-items:center;justify-content:center;font-size:28px;color:#0a3fbf;border:3px solid #0a3fbf;flex:none}
+.sb{border:0;background:#0a3fbf;color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center;flex:1 1 130px}
+.sb.o{background:transparent;color:inherit;border:1.5px solid #0a3fbf}.sb.r{background:#c62828}.sb.g{background:#1b8a4b}
+.up{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.up .pv{width:96px;height:96px;border-radius:50%;background:#dce8ff center/cover;display:flex;align-items:center;justify-content:center;font-size:30px;color:#0a3fbf;border:3px solid #0a3fbf;flex:none;cursor:pointer}
+.up .side{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.up .side .sb{flex:none;width:100%}
+#phName{font-size:12px;opacity:.75;word-break:break-all}
+.asset{display:flex;gap:10px;align-items:center;border:1.5px dashed rgba(120,150,220,.5);border-radius:14px;padding:10px;flex-wrap:wrap;margin-bottom:12px}
+.asset .th{width:64px;height:54px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.asset .th img{max-width:100%;max-height:100%}
+.asset .mid{flex:1;min-width:160px;display:grid;gap:6px}
+.asset .sw{display:flex;gap:6px;align-items:center;font-size:12.5px}
+.asset .sw input{width:auto}
+.ib{width:42px;height:42px;border-radius:12px;border:1.5px solid #0a3fbf;background:#0a3fbf;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.ib.o{background:transparent;color:inherit}
 #frm{width:100%;height:78vh;border:0;border-radius:12px;background:#fff}
 #ov{position:fixed;inset:0;background:rgba(3,22,66,.7);z-index:5000;display:flex;align-items:center;justify-content:center;padding:14px}
 #ov .bx{background:#eaf1fb;color:#0b1b3a;border-radius:18px;width:100%;max-width:700px;max-height:92vh;overflow:auto;padding:16px}
 .x{position:sticky;top:0;float:right;border:0;background:#c62828;color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;z-index:2}
-.rec{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(10,63,191,.1)}
-.rec img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none}.rec .i{flex:1;min-width:0;font-size:13px}.rec .i b{display:block;font-size:15px;text-transform:uppercase}
-.rec .a{display:flex;gap:6px;flex-wrap:wrap}.rec .a .sb{padding:7px 10px;font-size:12px}
-#fab{position:fixed;right:16px;bottom:18px;z-index:40;border:0;border-radius:40px;padding:14px 24px;font-weight:700;color:#fff;background:linear-gradient(135deg,#031642,#0a3fbf);box-shadow:0 10px 26px rgba(3,22,66,.45);cursor:pointer;font-size:15px}
-#full{position:fixed;inset:0;background:#0b1b3a;z-index:4000;overflow:auto;padding:14px}
+.rec{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(10,63,191,.1)}
+.rec img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none}.rec .i{flex:1;min-width:140px;font-size:13px}.rec .i b{display:block;font-size:15px;text-transform:uppercase}
+.rec .a{display:flex;gap:6px;flex-wrap:wrap;width:100%}.rec .a .sb{padding:8px 10px;font-size:12px;flex:1 1 70px}
+#fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;border:0;border-radius:40px;padding:14px 22px;font-weight:700;color:#fff;background:linear-gradient(135deg,#031642,#0a3fbf);box-shadow:0 10px 26px rgba(3,22,66,.45);cursor:pointer;font-size:15px}
+#pagesBox{display:grid;gap:16px;justify-items:center}
+.pw{position:relative;box-shadow:0 12px 34px rgba(0,0,0,.35);background:#fff;overflow:hidden}
+.pw .inner{transform-origin:top left;position:absolute;left:0;top:0}
+#stage{position:fixed;left:-10000px;top:0;width:794px}
+.lh-page{position:absolute;left:0;top:0;width:794px;height:1123px;background:#fff;overflow:hidden;color:#1b2440;font-family:Georgia,'Times New Roman',serif}
+.lh-page *{box-sizing:border-box;margin:0;padding:0}
+.hd,.ft{position:absolute;left:0;right:0;background:linear-gradient(100deg,#031642,#0a3fbf 72%,#00b8f0);font-family:Arial,Helvetica,sans-serif;color:#fff}
+.hd{top:0;height:150px}.ft{bottom:0;height:130px}
+.hd .lg{position:absolute;left:40px;top:34px;height:80px}
+.hd .ht{position:absolute;right:44px;top:44px;text-align:right;font-size:12.5px;line-height:1.7}
+.hd .ht b{display:block;font-size:17px;letter-spacing:3px}
+.hd .ac,.ft .ac{position:absolute;left:0;right:0;height:6px;background:#00d4ff}
+.hd .ac{bottom:0}.ft .ac{top:0}
+.ft .fl{position:absolute;left:40px;top:24px;right:170px;font-size:12px;line-height:1.75}
+.ft .fl div{display:flex;gap:8px;align-items:center}
+.ft .fl svg{flex:0 0 auto}
+.ft .qr{position:absolute;right:40px;top:22px;width:88px;background:#fff;border-radius:8px;padding:5px;text-align:center;color:#031642;font-size:8px;font-weight:700}
+.ft .qr img{width:78px;height:78px;display:block;margin-bottom:2px}
+.lh-body{position:absolute;left:58px;right:58px;overflow:hidden;line-height:1.62;display:flex;flex-direction:column}.lh-body>*{flex:0 0 auto}
+.lh-p{margin:0 0 .75em;white-space:pre-wrap;word-break:break-word}
+.lh-meta{display:flex;justify-content:space-between;gap:14px;font-size:.96em;font-weight:700;margin-bottom:1.1em;font-family:Arial,sans-serif}
+.lh-rc{margin-bottom:1.1em;line-height:1.5}
+.lh-sub{font-weight:700;text-decoration:underline;margin:0 0 .9em;text-transform:uppercase;letter-spacing:.3px}
+.lh-chead{font:600 12px Arial,sans-serif;color:#4a5675;border-bottom:1px solid #e3e9f8;padding-bottom:6px;margin-bottom:14px}
+.lh-cont{position:absolute;right:58px;font:italic 12.5px Georgia,serif;color:#4a5675}
+.lh-pn{position:absolute;left:58px;font:600 12px Arial,sans-serif;color:#4a5675}
+.lh-close{margin-top:auto;padding-top:14px}
+.lh-sg{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:6px}
+.lh-sgl{min-width:200px}
+.lh-sgl img{height:calc(66px * var(--ik,1));display:block}
+.lh-ln{border-top:1.5px solid #1b2440;width:calc(210px * var(--ik,1));margin:2px 0 4px}
+.lh-sgr{text-align:center}
+.lh-sgr .dt{font:700 13px Arial,sans-serif;margin-bottom:2px}
+.lh-sgr img{height:calc(100px * var(--ik,1));display:block;margin:0 auto}
+.lh-h{font:700 1.04em Arial,sans-serif;color:#0a2a66;margin:.55em 0 .35em}
+.lh-li{display:flex;gap:.6em;margin:0 0 .4em 1.1em}
+.lh-bl{color:#0a2a66;font-weight:700;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -56,26 +94,69 @@
 </section>
 
 <section id="letter" hidden>
-<div class="bar">
-<button class="sb" id="lPdf">Download PDF</button>
-<button class="sb g" id="lView">View</button>
-<button class="sb o" id="lEdit">Edit</button>
-<button class="sb r" id="lNew">New</button>
+<div id="lhForm">
+<div class="form-card">
+<h3 class="form-title">1. Who is the letter for?</h3>
+<p class="form-desc">Add one name per line to make a separate personal letter for each person, all in one PDF.</p>
+<div class="field"><label for="rcpt">Recipient name(s)</label><textarea class="input" id="rcpt" placeholder="Example: Mr. Musa Bello"></textarea></div>
+<div class="grid2">
+<div class="field"><label for="rTitle">Title or organisation (optional)</label><input class="input" id="rTitle" placeholder="Example: The Director, ABC Ltd"></div>
+<div class="field"><label for="rAddr">Address (optional)</label><input class="input" id="rAddr" placeholder="Example: Kaduna, Nigeria"></div>
 </div>
-<div class="sw" id="sw"><div id="sheet">
-<div class="hd"><img src="https://i.imgur.com/uJFl6m8.png" crossorigin="anonymous"><div><b>AMANDATA</b><br>CAC RC 9713385<br>Clean Data. Pure Insight.</div></div>
-<div id="body"></div>
-<div class="sg"><img src="https://i.imgur.com/cdkQRvJ.png" crossorigin="anonymous"><b>Cormd Haruna Lawali</b><br>IDT CEO &amp; Founder, AmanData</div>
-<img class="stp" src="https://i.imgur.com/L3zmCG6.png" crossorigin="anonymous">
-<div class="ft"><div>&#9993; amandataapp@gmail.com<br>&#127760; www.amandata.com.ng<br>&#128241; Google Play Store &amp; App Store: AmanData<br>&#9742; 0706 073 9494<br>&#128205; No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria.</div>
-<div class="qb"><div id="lqr"></div>SCAN TO VISIT</div></div>
-</div></div>
+</div>
+
+<div class="form-card">
+<h3 class="form-title">2. Write the letter</h3>
+<p class="form-desc">Pick a ready template or paste your own text. Long text continues on the next pages automatically.</p>
+<div class="grid2">
+<div class="field"><label for="tpl">Template</label><select class="input" id="tpl"></select></div>
+<div class="field"><label for="subject">Subject</label><input class="input" id="subject" placeholder="Letter subject"></div>
+<div class="field"><label for="lref">Reference number</label><input class="input" id="lref"></div>
+<div class="field"><label for="ldate">Date</label><input class="input" id="ldate" readonly></div>
+</div>
+<div class="field"><label for="maxPages">Maximum pages</label><select class="input" id="maxPages"><option value="1">1 page</option><option value="2">2 pages</option><option value="3" selected>3 pages</option><option value="4">4 pages</option><option value="5">5 pages</option></select><span class="hint">The whole letter is fitted inside this limit. Text is made smaller if needed.</span></div>
+<div class="field"><label for="lbody">Letter text</label><textarea class="input" id="lbody" style="min-height:220px" placeholder="Type or paste your letter here..."></textarea><span class="hint" id="count">0 words</span><span class="hint">You can use {name} for the recipient, {org} for AmanData and {signer} for the signatory.</span></div>
+</div>
+
+<div class="form-card">
+<h3 class="form-title">3. Signature and stamp</h3>
+<p class="form-desc">The official ones are used automatically. Upload your own or paste a link to replace them.</p>
+<div class="grid2">
+<div class="field"><label for="signer">Signatory name</label><input class="input" id="signer"></div>
+<div class="field"><label for="signerTitle">Signatory title</label><input class="input" id="signerTitle"></div>
+</div>
+<div class="asset" data-kind="sign"><span class="th"><img alt=""></span><div class="mid"><b>Signature</b><input class="input" type="text" placeholder="Paste image link (https://...)"><label class="sw"><input type="checkbox" checked> Include on letter</label></div><button type="button" class="ib" data-up title="Upload image"><i class="fa-solid fa-camera"></i></button><button type="button" class="ib o" data-reset title="Use official default"><i class="fa-solid fa-rotate-left"></i></button><input type="file" accept="image/*" hidden></div>
+<div class="asset" data-kind="stamp"><span class="th"><img alt=""></span><div class="mid"><b>Stamp</b><input class="input" type="text" placeholder="Paste image link (https://...)"><label class="sw"><input type="checkbox" checked> Include on letter</label></div><button type="button" class="ib" data-up title="Upload image"><i class="fa-solid fa-camera"></i></button><button type="button" class="ib o" data-reset title="Use official default"><i class="fa-solid fa-rotate-left"></i></button><input type="file" accept="image/*" hidden></div>
+</div>
+
+<button type="button" class="btn-primary" id="genBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate letterhead</button>
+</div>
+
+<div id="lhResult" hidden>
+<div class="form-card">
+<h3 class="form-title">Your letter is ready</h3>
+<p class="form-desc" id="resInfo"></p>
+<div class="bar">
+<button type="button" class="sb" id="dlBtn"><i class="fa-solid fa-download"></i> Download PDF</button>
+<button type="button" class="sb g" id="viewBtn"><i class="fa-solid fa-eye"></i> View PDF</button>
+<button type="button" class="sb o" id="shareBtn"><i class="fa-solid fa-share-nodes"></i> Share</button>
+</div>
+<div class="bar">
+<button type="button" class="sb o" id="editBtn"><i class="fa-solid fa-pen"></i> Edit letter</button>
+<button type="button" class="sb r" id="newBtn"><i class="fa-solid fa-file-circle-plus"></i> New letter</button>
+</div>
+</div>
+<div id="pagesBox"></div>
+</div>
 </section>
 
 <section id="idapp" hidden>
 <div class="form-card" id="formc">
 <h3 class="form-title" id="ft">New Worker ID</h3>
-<div class="field"><label>Worker photo</label><div class="up"><div class="pv" id="pv"><i class="fa-solid fa-camera"></i></div><input type="file" id="ph" accept="image/*"></div></div>
+<div class="field"><label>Worker photo</label>
+<div class="up"><div class="pv" id="pv"><i class="fa-solid fa-camera"></i></div>
+<div class="side"><button type="button" class="sb" id="phBtn"><i class="fa-solid fa-camera"></i> Upload photo</button><span id="phName"></span></div>
+<input type="file" id="ph" accept="image/*" hidden></div></div>
 <div class="field"><label for="fn">Full name</label><input class="input" id="fn" autocomplete="off"></div>
 <div class="field"><label for="ad">Address</label><input class="input" id="ad" autocomplete="off"></div>
 <div class="field"><label for="pn">Phone number</label><input class="input" id="pn" type="tel"></div>
@@ -87,19 +168,19 @@
 </div>
 <div id="res" hidden>
 <div class="bar">
-<button class="sb" id="rPdf">Download PDF</button>
-<button class="sb g" id="rMail">Send to worker email</button>
-<button class="sb o" id="rShare">Share</button>
-<button class="sb r" id="rNew">Register new ID</button>
+<button class="sb" id="rPdf"><i class="fa-solid fa-download"></i> Download PDF</button>
+<button class="sb g" id="rMail"><i class="fa-solid fa-envelope"></i> Send to email</button>
+<button class="sb o" id="rShare"><i class="fa-solid fa-share-nodes"></i> Share</button>
+<button class="sb r" id="rNew"><i class="fa-solid fa-id-card"></i> Register new ID</button>
 </div>
 <iframe id="frm"></iframe>
 </div>
 </section>
 </div>
 
-<button id="fab" hidden>Registered IDs</button>
+<div id="stage"></div>
+<button id="fab" hidden><i class="fa-solid fa-list"></i> Registered IDs</button>
 <div id="ov" hidden><div class="bx"><button class="x" id="ovx">&#10006;</button><div id="ovc"></div></div></div>
-<div id="full" hidden><div class="bar"><button class="sb r" id="fClose">&#10006; Close</button><button class="sb" id="fPdf">Download PDF</button></div><div id="fc"></div></div>
 
 <script type="module" src="letter.js"></script>
 </body>
