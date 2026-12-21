@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sales log - AmanData</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="uix.css">
+<link rel="stylesheet" href="vendlog.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+<header><button type="button" class="btn-back" id="btnBack" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><img src="https://i.imgur.com/bNK9ccG.png" class="page-logo" alt="AmanData"><button type="button" class="btn-back" id="btnRefresh" aria-label="Refresh"><i class="fa-solid fa-rotate"></i></button></header>
+<section class="summary-card">
+<div class="summary-label">SALES ON THE SELECTED DAY</div>
+<div class="summary-balance" id="totalSales">₦0.00</div>
+<div class="summary-split">
+<div class="summary-box"><span>Successful orders</span><strong id="totalCount">0</strong></div>
+<div class="summary-box"><span>Profit</span><strong id="totalProfit">₦0.00</strong></div>
+</div>
+</section>
+<section class="form-card">
+<div class="day-row"><input class="input" id="dayInput" type="date"><button type="button" class="btn-small" id="btnSyncAll"><i class="fa-solid fa-magnifying-glass"></i> Check pending</button></div>
+</section>
+<section class="form-card hidden" id="errorCard">
+<h3 class="form-title">Provider errors</h3>
+<div id="errorList"></div>
+</section>
+<main class="history-list" id="provList"></main>
+</div>
+<script type="module" src="vendlog.js"></script>
+</body>
+</html>
