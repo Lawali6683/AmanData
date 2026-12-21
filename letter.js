@@ -1,7 +1,7 @@
 import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
-import { initLetterhead } from './letterhead.js';
+import { initLetterhead } from './letterhead.js?v=3';
 
 (function () {
     mountShell();
@@ -272,7 +272,7 @@ import { initLetterhead } from './letterhead.js';
         on('#rPdf', 'click', () => dlPdf(cur));
         on('#rMail', 'click', () => mail(cur));
         on('#rShare', 'click', () => share(cur));
-        initLetterhead();
+        try { initLetterhead(); } catch (err) { toast('Letter form error: ' + (err && err.message), 'err'); }
         on('#phBtn', 'click', () => $('#ph').click());
         on('#pv', 'click', () => $('#ph').click());
         on('#fab', 'click', openRecs);
@@ -300,10 +300,10 @@ import { initLetterhead } from './letterhead.js';
         try {
             const session = await requireSession({ anyUser: true });
             if (!session) return;
-            bind();
             show('home');
+            bind();
         } catch (err) {
-            toast('Something went wrong. Try again.', 'err');
+            toast('Error: ' + (err && err.message ? err.message : 'Try again.'), 'err');
         } finally {
             reveal($('#appContainer'), 1200);
         }
