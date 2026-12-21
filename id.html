@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Worker ID - AmanData</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="uix.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body.embed{background:#fff}
+#idpage{display:flex;flex-direction:column;align-items:center;gap:20px;padding:16px}
+.banner{width:100%;max-width:794px;padding:14px 18px;border-radius:12px;font-weight:700;text-align:center;color:#fff}
+.ok{background:linear-gradient(90deg,#0a3fbf,#00a6e8)}.bad{background:#c62828}
+.row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.card{width:320px;height:510px;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 12px 30px rgba(10,63,191,.25);font-family:Segoe UI,Roboto,Arial,sans-serif}
+.f{background:linear-gradient(165deg,#031642,#0a3fbf 58%,#00b8f0);color:#fff;text-align:center}
+.f .top{background:#fff;height:96px;display:flex;align-items:center;justify-content:center;border-radius:0 0 50% 50%/0 0 40px 40px}
+.f .top img{height:48px;max-width:240px;object-fit:contain}
+.ph{width:150px;height:150px;border-radius:50%;border:5px solid #fff;margin:22px auto 0;overflow:hidden;background:#cfe0ff;box-shadow:0 0 0 6px rgba(255,255,255,.2)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.f h2{margin:18px 14px 4px;font-size:21px;letter-spacing:.5px;text-transform:uppercase}
+.f .pos{display:inline-block;background:rgba(255,255,255,.18);padding:5px 16px;border-radius:20px;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.f .code{position:absolute;left:20px;right:20px;bottom:52px;background:#fff;color:#0a3fbf;border-radius:12px;padding:10px;font-weight:800;letter-spacing:3px;font-size:18px}
+.f .code small{display:block;font-size:9px;letter-spacing:2px;color:#5b6b8c;font-weight:600}
+.f .foot{position:absolute;bottom:14px;left:0;right:0;font-size:10px;letter-spacing:2px;opacity:.85}
+.f .bar{position:absolute;top:0;left:0;width:100%;height:6px;background:linear-gradient(90deg,#00d4ff,#0a3fbf)}
+.b{background:#fff;border:1px solid #d6e2f7;text-align:center;padding:20px 22px;color:#0b1b3a}
+.b .hd{height:6px;background:linear-gradient(90deg,#0a3fbf,#00d4ff);position:absolute;top:0;left:0;right:0}
+.b img.lg{height:34px;margin-top:6px}
+.b h3{font-size:12px;letter-spacing:2px;color:#0a3fbf;margin:14px 0 6px}
+.b ul{font-size:10px;line-height:1.5;color:#33415f;text-align:left;margin:0 0 0 16px}
+.qr{display:flex;justify-content:center;margin:10px 0 4px}.qr img,.qr canvas{width:92px!important;height:92px!important}
+.b .sg{display:flex;justify-content:center;align-items:center;gap:10px;height:56px}
+.b .sg img{height:50px;object-fit:contain}
+.b .nm{text-align:center;font-size:10px;font-weight:700;margin-top:2px}
+.b .meta{position:absolute;left:0;right:0;bottom:12px;font-size:9.5px;color:#5b6b8c;line-height:1.5}
+.agrwrap{max-width:100%;overflow-x:auto}
+#agr{width:794px;min-height:1123px;background:#fff;color:#1c2a48;padding:56px 64px;position:relative;box-shadow:0 12px 30px rgba(10,63,191,.15);overflow:hidden;font-family:Segoe UI,Roboto,Arial,sans-serif}
+#agr:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,#0a3fbf,#00d4ff)}
+#agr .h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0a3fbf;padding-bottom:14px;margin-top:6px}
+#agr .h img{height:54px}#agr .h div{text-align:right;font-size:12px;color:#33415f;line-height:1.6}
+#agr h1{text-align:center;font-size:22px;letter-spacing:3px;color:#0a3fbf;margin:26px 0 4px}
+#agr .sub{text-align:center;font-size:12px;color:#5b6b8c;margin-bottom:20px}
+#agr .pt{background:#f2f7ff;border-left:4px solid #0a3fbf;padding:12px 16px;font-size:13px;line-height:1.8;margin-bottom:16px}
+#agr ol{font-size:13px;line-height:1.75;margin-left:20px}#agr li{margin-bottom:7px}
+#agr .sig{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}
+#agr .sig>div{width:44%;text-align:center}#agr .sig .l{height:78px;display:flex;align-items:flex-end;justify-content:center;gap:8px;border-bottom:1.5px solid #0b1b3a}
+#agr .sig img{max-height:74px;max-width:130px;object-fit:contain}
+#agr .ft{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#031642,#0a3fbf);color:#fff;text-align:center;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+<div id="idpage"></div>
+</div>
+<script type="module">
+import { supabase } from './client.js';
+import { mountShell, showLoader, hideLoader, reveal, escapeHtml } from './uix.js';
+
+const A = { logo: 'https://i.imgur.com/uJFl6m8.png', stamp: 'https://i.imgur.com/L3zmCG6.png', sig: 'https://i.imgur.com/Nr2DIEi.png' };
+const q = new URLSearchParams(location.search);
+const embed = Boolean(q.get('embed'));
+const code = (q.get('code') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+const page = document.getElementById('idpage');
+const fmtDate = (s) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const waitImages = (el) => Promise.all(Array.from(el.querySelectorAll('img')).map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })));
+
+async function run() {
+    if (embed) document.body.classList.add('embed');
+    else { mountShell(); showLoader(); }
+    let w = null;
+    if (code) {
+        try {
+            const r = await supabase.rpc('verify_worker_id', { p_code: code });
+            w = r.data && r.data[0] ? r.data[0] : null;
+        } catch (err) { w = null; }
+    }
+    if (!w) {
+        page.innerHTML = '<div class="banner bad">INVALID ID: this worker ID does not exist in AmanData records.</div>';
+        hideLoader();
+        window.__ready = true;
+        return;
+    }
+    const e = escapeHtml;
+    const active = w.status === 'active';
+    const url = location.origin + '/id?code=' + w.code;
+    page.innerHTML =
+        (embed ? '' : '<div class="banner ' + (active ? 'ok' : 'bad') + '">' + (active ? 'VERIFIED: This is a genuine AmanData worker ID' : 'This ID is no longer active') + '</div>') +
+        '<div class="row">' +
+        '<div class="card f" id="front"><div class="bar"></div><div class="top"><img src="' + A.logo + '" crossorigin="anonymous"></div>' +
+        '<div class="ph"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div>' +
+        '<h2>' + e(w.full_name) + '</h2><span class="pos">' + e(w.position) + '</span>' +
+        '<div class="code"><small>WORKER ID</small>' + e(w.code) + '</div><div class="foot">CLEAN DATA. PURE INSIGHT.</div></div>' +
+        '<div class="card b" id="back"><div class="hd"></div><img class="lg" src="' + A.logo + '" crossorigin="anonymous">' +
+        '<h3>TERMS OF USE</h3><ul><li>This ID is the property of AmanData and must be returned on request.</li><li>It is not transferable and must be carried during official duties.</li><li>Report loss immediately to AmanData.</li><li>Scan the QR code to verify this worker.</li></ul>' +
+        '<div class="qr" id="qr"></div><div class="sg"><img src="' + A.sig + '" crossorigin="anonymous"><img src="' + A.stamp + '" crossorigin="anonymous"></div>' +
+        '<div class="nm">Garzali Samaila, CEO AmanData</div>' +
+        '<div class="meta">No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria<br>0706 073 9494 &bull; amandataapp@gmail.com<br>www.amandata.com.ng &bull; CAC RC 9713385</div></div>' +
+        '</div>' +
+        '<div class="agrwrap"><div id="agr"><div class="h"><img src="' + A.logo + '" crossorigin="anonymous"><div><b>CAC RC 9713385</b><br>www.amandata.com.ng<br>0706 073 9494</div></div>' +
+        '<h1>WORKER AGREEMENT</h1><div class="sub">Ref: ' + e(w.code) + '</div>' +
+        '<div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div>' +
+        '<ol><li>This agreement takes effect from the date stated above and remains valid until terminated in writing by either party.</li>' +
+        '<li>The Worker shall carry out assigned duties with honesty, diligence and professionalism, and follow all lawful instructions of the Company.</li>' +
+        '<li>The Worker shall keep confidential all customer data, transactions, passwords, systems and business information of AmanData, during and after the engagement.</li>' +
+        '<li>The Worker shall not handle, divert, alter or misuse any customer funds, data bundles, airtime, tokens or records, and shall not take part in any fraud.</li>' +
+        '<li>The ID card issued remains the property of AmanData, is not transferable, and must be returned on request or at the end of the engagement.</li>' +
+        '<li>The Worker shall use the Company name, logo and ID only for official work.</li>' +
+        '<li>Breach of this agreement may lead to immediate termination and legal action under the laws of the Federal Republic of Nigeria.</li>' +
+        '<li>The terms of remuneration and working hours are as communicated in writing by the Company.</li></ol>' +
+        '<div class="sig"><div><div class="l"><img src="' + e(w.photo_url) + '" crossorigin="anonymous" style="border-radius:6px"></div><b>' + e(w.full_name) + '</b><br>Worker &bull; ' + e(w.position) + '</div>' +
+        '<div><div class="l"><img src="' + A.sig + '" crossorigin="anonymous"><img src="' + A.stamp + '" crossorigin="anonymous"></div><b>Garzali Samaila</b><br>CEO, AmanData</div></div>' +
+        '<div class="ft">AmanData &bull; Clean Data. Pure Insight. &bull; amandataapp@gmail.com &bull; CAC RC 9713385</div></div></div>';
+    new QRCode(document.getElementById('qr'), { text: url, width: 184, height: 184, colorDark: '#031642', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    await waitImages(page);
+    hideLoader();
+    if (!embed) reveal(document.getElementById('appContainer'), 1200);
+    window.__ready = true;
+}
+
+run();
+</script>
+</body>
+</html>
