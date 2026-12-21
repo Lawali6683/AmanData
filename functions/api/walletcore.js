@@ -1,13 +1,16 @@
-export const PROVIDER = 'https://bilalsadasub.com';
+import { PROVIDER, PROVIDERS, callProvider as bilalCall } from './providers.js';
+
+export { PROVIDER };
+export const callProvider = bilalCall;
 
 const LOW_FUNDS = /insufficient|not enough|low balance|low fund|fund your|balance/i;
 const MAX_PIN_ATTEMPTS = 5;
 const PIN_LOCK_SECONDS = 600;
 const REFERRAL_PERCENT = 1;
-const OWNER_PERCENT = 40;
+const DEFAULT_OWNER_PERCENT = 40;
 const OWNER_EMAIL = 'harunalawali5522@gmail.com';
 const DB_TIMEOUT = 15000;
-const PROVIDER_TIMEOUT = 28000;
+const POLL_WAITS = [2000, 4000, 6000];
 
 export const MSG = {
     network: 'Network problem. Please try again in a few minutes. You have not been charged.',
@@ -42,6 +45,9 @@ export const positiveOrNull = (v) => {
 export const pick = (map, key) => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null);
 
 export const isUuid = (v) => /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(String(v));
+
+const enc = encodeURIComponent;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function readBody(request) {
     try {
@@ -98,7 +104,7 @@ export async function firstRow(env, table) {
 }
 
 async function getProfile(env, uuid) {
-    const res = await rest(env, 'user_profiles?id=eq.' + encodeURIComponent(uuid) + '&select=user_data');
+    const res = await rest(env, 'user_profiles?id=eq.' + enc(uuid) + '&select=user_data');
     if (!res.ok) throw new Error('profile ' + res.status);
     return Array.isArray(res.data) && res.data[0] ? res.data[0].user_data : null;
 }
@@ -106,6 +112,16 @@ async function getProfile(env, uuid) {
 function findTx(ud, reference) {
     const list = Array.isArray(ud.transactions) ? ud.transactions : [];
     return list.find((t) => t && t.reference === reference) || null;
+}
+
+export async function txState(env, uuid, reference) {
+    try {
+        const ud = await getProfile(env, uuid);
+        const tx = ud ? findTx(ud, reference) : null;
+        return tx ? String(tx.status || '') : '';
+    } catch (err) {
+        return null;
+    }
 }
 
 function replay(tx, ud) {
@@ -123,35 +139,8 @@ function replay(tx, ud) {
     return fail(MSG.failed, 200);
 }
 
-export async function callProvider(env, path, payload) {
-    try {
-        const res = await fetch(PROVIDER + path, {
-            method: 'POST',
-            redirect: 'manual',
-            headers: { Authorization: 'Token ' + env.BILAL_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(PROVIDER_TIMEOUT)
-        });
-        const text = await res.text();
-        let data = null;
-        try {
-            data = JSON.parse(text);
-        } catch (err) {
-            data = null;
-        }
-        const status = data && typeof data.status === 'string' ? data.status.toLowerCase() : '';
-        const message = data && data.message ? String(data.message) : snippet(text) || 'HTTP ' + res.status;
-        if (status === 'success') return { state: 'success', data: data, message: message };
-        if (status === 'fail' || status === 'failed' || status === 'error') return { state: 'failed', data: data, message: message };
-        if (res.status >= 300 && res.status < 500) return { state: 'failed', data: data, message: message };
-        return { state: 'unknown', data: data, message: message };
-    } catch (err) {
-        return { state: 'unknown', data: null, message: 'no answer from provider' };
-    }
-}
-
 export async function pricingRule(env, service, itemId) {
-    const res = await rest(env, 'bill_pricing?service=eq.' + service + '&item_id=eq.' + encodeURIComponent(itemId) + '&select=mode,value,enabled&limit=1');
+    const res = await rest(env, 'bill_pricing?service=eq.' + service + '&item_id=eq.' + enc(itemId) + '&select=mode,value,enabled&limit=1');
     const row = res.ok && Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
     return { mode: row && row.mode === 'fixed' ? 'fixed' : 'percent', value: row ? Number(row.value) || 0 : 0, enabled: row ? row.enabled !== false : true };
 }
@@ -254,7 +243,7 @@ async function bookkeeping(env, info) {
             p_profit: info.profit,
             p_owner_email: OWNER_EMAIL,
             p_referral_percent: REFERRAL_PERCENT,
-            p_owner_percent: OWNER_PERCENT
+            p_owner_percent: info.ownerPercent || DEFAULT_OWNER_PERCENT
         });
         if (!res.ok) {
             lastError = 'share_profit ' + res.status + ' ' + snippet(rpcMessage(res));
@@ -272,14 +261,136 @@ async function bookkeeping(env, info) {
     if (!shared) await recordPending(env, info, lastError);
 }
 
+export async function patchRow(env, reference, patch) {
+    try {
+        const body = Object.assign({ updated_at: new Date().toISOString() }, patch);
+        const res = await rest(env, 'vend_log?reference=eq.' + enc(reference), { method: 'PATCH', body: JSON.stringify(body) });
+        return res.ok;
+    } catch (err) {
+        return false;
+    }
+}
+
+async function claim(env, reference, from, to) {
+    const res = await rest(env, 'vend_log?reference=eq.' + enc(reference) + '&status=eq.' + from, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: to, updated_at: new Date().toISOString() }),
+        prefer: 'return=representation'
+    });
+    return res.ok && Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+}
+
+async function openLog(env, row) {
+    try {
+        const res = await rest(env, 'vend_log', { method: 'POST', body: JSON.stringify(row) });
+        if (!res.ok) console.error('vend_log insert failed', row.reference, res.status, snippet(res.data && res.data.message));
+        return res.ok;
+    } catch (err) {
+        console.error('vend_log insert error', row.reference, err && err.message);
+        return false;
+    }
+}
+
+async function rowStatus(env, reference) {
+    try {
+        const res = await rest(env, 'vend_log?reference=eq.' + enc(reference) + '&select=status&limit=1');
+        return res.ok && Array.isArray(res.data) && res.data[0] ? String(res.data[0].status) : '';
+    } catch (err) {
+        return '';
+    }
+}
+
+export async function completeSuccess(context, reference, details, from) {
+    const env = context.env;
+    const d = details || {};
+    const row = await claim(env, reference, from || 'pending', 'settling');
+    if (!row) return { done: false };
+
+    const provider = PROVIDERS[row.provider] || PROVIDERS.bilal;
+    const state = await txState(env, row.user_id, reference);
+    if (state !== 'success') {
+        const args = { p_user: row.user_id, p_reference: reference, p_status: 'success', p_extra: d.extra || {} };
+        const settled = await attempt(3, 'settle ' + reference, async () => (await rpc(env, 'wallet_settle', args)).ok);
+        if (!settled) {
+            console.error('settle failed', reference);
+            await patchRow(env, reference, { status: 'pending', message: 'Delivered but the wallet record could not be completed. Retry.' });
+            return { done: false, error: 'settle' };
+        }
+    }
+
+    let rawCost = positiveOrNull(d.cost);
+    if (rawCost === null && row.cost_known && Number(row.cost) > 0) rawCost = Number(row.cost);
+    const known = rawCost !== null && isFinite(rawCost);
+    const price = Number(row.price);
+    const info = {
+        uuid: row.user_id,
+        service: row.service,
+        title: row.title,
+        reference: reference,
+        cost: known ? round2(rawCost) : 0,
+        price: price,
+        profit: known ? round2(price - rawCost) : 0,
+        unknown: !known,
+        ownerPercent: provider.ownerPercent
+    };
+
+    await patchRow(env, reference, { status: 'success', message: snippet(d.message || ''), cost: info.cost, cost_known: known });
+
+    const task = bookkeeping(env, info);
+    if (typeof context.waitUntil === 'function') context.waitUntil(task);
+    else await task;
+
+    return { done: true, row: row };
+}
+
+export async function completeFailure(env, reference, message, from) {
+    const row = await claim(env, reference, from || 'pending', 'refunding');
+    if (!row) return { done: false };
+
+    const state = await txState(env, row.user_id, reference);
+    let balance = null;
+    if (state === 'pending' || state === '' || state === null) {
+        let refund = null;
+        const refunded = await attempt(2, 'refund ' + reference, async () => {
+            refund = await rpc(env, 'wallet_refund', { p_user: row.user_id, p_reference: reference });
+            return refund.ok;
+        });
+        if (!refunded) {
+            console.error('refund failed', reference);
+            await patchRow(env, reference, { status: 'pending', message: 'Refund could not be completed. Try again.' });
+            return { done: false, error: 'refund' };
+        }
+        balance = Number(refund.data);
+    }
+
+    await patchRow(env, reference, { status: 'failed', message: snippet(message || '') });
+    return { done: true, row: row, balance: balance };
+}
+
+async function awaitFinal(env, provider, reference, first) {
+    for (const wait of POLL_WAITS) {
+        await sleep(wait);
+        let st = null;
+        try {
+            st = await provider.status(env, reference);
+        } catch (err) {
+            st = null;
+        }
+        if (st && (st.state === 'success' || st.state === 'failed')) return st;
+    }
+    return first;
+}
+
 export async function processPurchase(context, input) {
     const env = context.env;
     const uuid = input.uuid;
     const reference = input.reference;
     const service = input.service;
+    const providerName = input.provider || 'bilal';
+    const provider = PROVIDERS[providerName];
 
-    if (!env.SUPABASE_SERVICE_ROLE_KEY || !env.BILAL_API_KEY) {
-        console.error(service + ': missing environment variables');
+    if (!provider || !env.SUPABASE_SERVICE_ROLE_KEY || !provider.ready(env)) {
+        console.error(service + ': missing environment variables for ' + providerName);
         return fail(MSG.server, 500);
     }
 
@@ -301,6 +412,8 @@ export async function processPurchase(context, input) {
         if (order instanceof Response) return order;
 
         if (toNumber(ud.user_balance) < order.total) return fail(MSG.funds, 400);
+
+        if (!(await provider.gate(env))) return fail(MSG.network, 200);
 
         const tx = Object.assign(
             { direction: 'out', amount: order.total, status: 'pending', reference: reference, created_at: new Date().toISOString() },
@@ -329,53 +442,68 @@ export async function processPurchase(context, input) {
         debited = true;
         const balanceAfterDebit = Number(debit.data);
 
-        const payload = Object.assign({}, order.payload, { 'request-id': reference });
-        const outcome = await callProvider(env, order.path, payload);
+        const request = order.request || { path: order.path, payload: order.payload };
+        const orderCost = positiveOrNull(typeof order.cost === 'function' ? null : order.cost);
+        const opened = await openLog(env, {
+            reference: reference,
+            provider: providerName,
+            provider_ref: reference,
+            user_id: uuid,
+            service: service,
+            title: order.tx.title || service,
+            phone: order.phone || (order.request && order.request.phone) || '',
+            price: order.total,
+            cost: orderCost === null ? 0 : round2(orderCost),
+            cost_known: orderCost !== null,
+            status: 'pending',
+            request: request
+        });
+
+        if (!opened) {
+            let back = null;
+            await attempt(2, service + ' refund ' + reference, async () => {
+                back = await rpc(env, 'wallet_refund', { p_user: uuid, p_reference: reference });
+                return back.ok;
+            });
+            if (back && back.ok) return fail(MSG.server, 500);
+            return pendingResponse();
+        }
+
+        let outcome = await provider.buy(env, request, reference);
+        if (outcome.state === 'unknown' && provider.canLookup) outcome = await awaitFinal(env, provider, reference, outcome);
 
         if (outcome.state === 'success') {
             const done = order.success(outcome);
-            const settleArgs = { p_user: uuid, p_reference: reference, p_status: 'success', p_extra: done.extra || {} };
-            const settled = await attempt(3, service + ' settle ' + reference, async () => (await rpc(env, 'wallet_settle', settleArgs)).ok);
-            if (!settled) console.error(service + ' settle failed', reference);
-
-            let rawCost = typeof order.cost === 'function' ? order.cost(outcome) : order.cost;
+            let rawCost = null;
+            if (providerName !== 'bilal') rawCost = positiveOrNull(outcome.cost);
+            if (rawCost === null) rawCost = typeof order.cost === 'function' ? order.cost(outcome) : order.cost;
             if (rawCost === null || rawCost === undefined || !isFinite(rawCost)) rawCost = providerCost(outcome, null);
-            const known = rawCost !== null && rawCost !== undefined && isFinite(rawCost);
-            const task = bookkeeping(env, {
-                uuid: uuid,
-                service: service,
-                title: order.tx.title,
-                reference: reference,
-                cost: known ? round2(rawCost) : 0,
-                price: order.total,
-                profit: known ? round2(order.total - rawCost) : 0,
-                unknown: !known
-            });
-            if (typeof context.waitUntil === 'function') context.waitUntil(task);
-            else await task;
 
-            return json(Object.assign({ success: true, balance: balanceAfterDebit }, done.body));
+            const result = await completeSuccess(context, reference, { cost: rawCost, message: outcome.message, extra: done.extra }, 'pending');
+            if (result.done) return json(Object.assign({ success: true, balance: balanceAfterDebit }, done.body));
+
+            const current = await rowStatus(env, reference);
+            if (current === 'success' || current === 'settling') return json(Object.assign({ success: true, balance: balanceAfterDebit }, done.body));
+            return pendingResponse();
         }
 
         if (outcome.state === 'failed') {
             console.error(service + ' provider refused', reference, snippet(outcome.message));
-            let refund = null;
-            await attempt(2, service + ' refund ' + reference, async () => {
-                refund = await rpc(env, 'wallet_refund', { p_user: uuid, p_reference: reference });
-                return refund.ok;
-            });
-            if (!refund || !refund.ok) {
+            const result = await completeFailure(env, reference, outcome.message, 'pending');
+            if (!result.done) {
                 console.error(service + ' refund failed', reference);
                 return pendingResponse();
             }
-            return json({
+            const answer = {
                 success: false,
-                message: LOW_FUNDS.test(outcome.message) ? MSG.network : order.failed || MSG.failed,
-                balance: Number(refund.data)
-            });
+                message: LOW_FUNDS.test(outcome.message) ? MSG.network : order.failed || MSG.failed
+            };
+            if (result.balance !== null && isFinite(result.balance)) answer.balance = result.balance;
+            return json(answer);
         }
 
         console.error(service + ' provider outcome unknown', reference, snippet(outcome.message));
+        await patchRow(env, reference, { message: snippet(outcome.message) });
         return pendingResponse();
     } catch (err) {
         console.error(service + ' error', reference, err && err.message);
