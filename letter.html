@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Letter Head & Worker ID - AmanData</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="uix.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sb{border:0;background:#0a3fbf;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px}
+.sb.o{background:#fff;color:#0a3fbf;border:1.5px solid #0a3fbf}.sb.r{background:#c62828}.sb.g{background:#1b8a4b}
+.sw{overflow:auto;background:#cfdcf2;padding:12px;border-radius:12px}
+#sheet{width:794px;height:1123px;background:#fff;color:#0b1b3a;position:relative;margin:0 auto;overflow:hidden;transform-origin:top left;font-family:Segoe UI,Roboto,Arial,sans-serif}
+#sheet .hd{position:absolute;top:0;left:0;right:0;height:150px;background:#fff}
+#sheet .hd:before{content:"";position:absolute;top:0;left:0;width:100%;height:150px;background:linear-gradient(115deg,transparent 62%,#0a3fbf 62.2%,#00b8f0 100%)}
+#sheet .hd:after{content:"";position:absolute;top:0;left:0;width:100%;height:10px;background:linear-gradient(90deg,#031642,#0a3fbf,#00b8f0)}
+#sheet .hd img{position:absolute;left:50px;top:34px;height:70px;z-index:2}
+#sheet .hd div{position:absolute;right:46px;top:44px;color:#fff;text-align:right;font-size:12px;line-height:1.7;z-index:2}
+#sheet .hd div b{font-size:15px;letter-spacing:2px}
+#body{position:absolute;top:190px;left:60px;right:60px;bottom:290px;font-size:15px;line-height:1.7;outline:none;overflow:hidden}
+#body.ed{outline:2px dashed #00b8f0;background:#f4faff}
+#sheet .sg{position:absolute;left:60px;bottom:190px;font-size:13px;line-height:1.5}
+#sheet .sg img{height:62px;display:block}
+#sheet .stp{position:absolute;right:70px;bottom:170px;height:110px;opacity:.9}
+#sheet .ft{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(100deg,#031642,#0a3fbf 70%,#00b8f0);color:#fff;padding:24px 50px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;line-height:1.8}
+#sheet .ft:before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px;background:linear-gradient(90deg,#00b8f0,#0a3fbf)}
+#sheet .qb{background:#fff;padding:5px;border-radius:8px;text-align:center;color:#031642;font-size:9px;font-weight:700}
+#sheet .qb div{width:80px;height:80px}#sheet .qb img,#sheet .qb canvas{width:80px!important;height:80px!important}
+.up{display:flex;align-items:center;gap:14px}
+.up .pv{width:92px;height:92px;border-radius:50%;background:#dce8ff center/cover;display:flex;align-items:center;justify-content:center;font-size:28px;color:#0a3fbf;border:3px solid #0a3fbf;flex:none}
+#frm{width:100%;height:78vh;border:0;border-radius:12px;background:#fff}
+#ov{position:fixed;inset:0;background:rgba(3,22,66,.7);z-index:5000;display:flex;align-items:center;justify-content:center;padding:14px}
+#ov .bx{background:#eaf1fb;color:#0b1b3a;border-radius:18px;width:100%;max-width:700px;max-height:92vh;overflow:auto;padding:16px}
+.x{position:sticky;top:0;float:right;border:0;background:#c62828;color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;z-index:2}
+.rec{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(10,63,191,.1)}
+.rec img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none}.rec .i{flex:1;min-width:0;font-size:13px}.rec .i b{display:block;font-size:15px;text-transform:uppercase}
+.rec .a{display:flex;gap:6px;flex-wrap:wrap}.rec .a .sb{padding:7px 10px;font-size:12px}
+#fab{position:fixed;right:16px;bottom:18px;z-index:40;border:0;border-radius:40px;padding:14px 24px;font-weight:700;color:#fff;background:linear-gradient(135deg,#031642,#0a3fbf);box-shadow:0 10px 26px rgba(3,22,66,.45);cursor:pointer;font-size:15px}
+#full{position:fixed;inset:0;background:#0b1b3a;z-index:4000;overflow:auto;padding:14px}
+</style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+<header><button type="button" class="btn-back" id="btnBack" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><img src="https://i.imgur.com/bNK9ccG.png" class="page-logo" alt="AmanData"><span class="header-spacer"></span></header>
+
+<section class="form-card" id="home">
+<div class="menu-grid">
+<a class="menu-btn" href="#" id="goLetter"><div class="tx-icon-frame"><i class="fa-solid fa-file-lines"></i></div><div>Letter Head<small>Professional AmanData letter paper</small></div></a>
+<a class="menu-btn" href="#" id="goId"><div class="tx-icon-frame"><i class="fa-solid fa-id-card"></i></div><div>New Worker ID<small>Register a worker, ID card and agreement</small></div></a>
+</div>
+</section>
+
+<section id="letter" hidden>
+<div class="bar">
+<button class="sb" id="lPdf">Download PDF</button>
+<button class="sb g" id="lView">View</button>
+<button class="sb o" id="lEdit">Edit</button>
+<button class="sb r" id="lNew">New</button>
+</div>
+<div class="sw" id="sw"><div id="sheet">
+<div class="hd"><img src="https://i.imgur.com/uJFl6m8.png" crossorigin="anonymous"><div><b>AMANDATA</b><br>CAC RC 9713385<br>Clean Data. Pure Insight.</div></div>
+<div id="body"></div>
+<div class="sg"><img src="https://i.imgur.com/cdkQRvJ.png" crossorigin="anonymous"><b>Cormd Haruna Lawali</b><br>IDT CEO &amp; Founder, AmanData</div>
+<img class="stp" src="https://i.imgur.com/L3zmCG6.png" crossorigin="anonymous">
+<div class="ft"><div>&#9993; amandataapp@gmail.com<br>&#127760; www.amandata.com.ng<br>&#128241; Google Play Store &amp; App Store: AmanData<br>&#9742; 0706 073 9494<br>&#128205; No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria.</div>
+<div class="qb"><div id="lqr"></div>SCAN TO VISIT</div></div>
+</div></div>
+</section>
+
+<section id="idapp" hidden>
+<div class="form-card" id="formc">
+<h3 class="form-title" id="ft">New Worker ID</h3>
+<div class="field"><label>Worker photo</label><div class="up"><div class="pv" id="pv"><i class="fa-solid fa-camera"></i></div><input type="file" id="ph" accept="image/*"></div></div>
+<div class="field"><label for="fn">Full name</label><input class="input" id="fn" autocomplete="off"></div>
+<div class="field"><label for="ad">Address</label><input class="input" id="ad" autocomplete="off"></div>
+<div class="field"><label for="pn">Phone number</label><input class="input" id="pn" type="tel"></div>
+<div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocapitalize="none"></div>
+<div class="field"><label for="po">Position</label><input class="input" id="po" autocomplete="off"></div>
+<div class="field"><label for="ge">Gender</label><select class="input" id="ge"><option>Male</option><option>Female</option></select></div>
+<button type="button" class="btn-primary" id="sv">Create ID &amp; Agreement</button>
+<button type="button" class="link-btn" id="cn" hidden>Cancel edit</button>
+</div>
+<div id="res" hidden>
+<div class="bar">
+<button class="sb" id="rPdf">Download PDF</button>
+<button class="sb g" id="rMail">Send to worker email</button>
+<button class="sb o" id="rShare">Share</button>
+<button class="sb r" id="rNew">Register new ID</button>
+</div>
+<iframe id="frm"></iframe>
+</div>
+</section>
+</div>
+
+<button id="fab" hidden>Registered IDs</button>
+<div id="ov" hidden><div class="bx"><button class="x" id="ovx">&#10006;</button><div id="ovc"></div></div></div>
+<div id="full" hidden><div class="bar"><button class="sb r" id="fClose">&#10006; Close</button><button class="sb" id="fPdf">Download PDF</button></div><div id="fc"></div></div>
+
+<script type="module" src="letter.js"></script>
+</body>
+</html>
