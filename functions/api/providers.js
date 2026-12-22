@@ -15,6 +15,44 @@ export const BILAL_NETWORKS = { mtn_plan: 1, itel_data: 2, glo_data: 3, '9mobile
 export const BILAL_NAMES = { mtn_plan: 'MTN', itel_data: 'AIRTEL', glo_data: 'GLO', '9mobile_data': 'T2' };
 export const MELE_NETWORKS = { mtn_plan: 'MTN', itel_data: 'AIRTEL', glo_data: 'GLO', '9mobile_data': '9MOBILE' };
 export const GSUBZ_SERVICES = { mtn_plan: 'mtn_gifting', itel_data: 'airtel_cg', glo_data: 'glo_data', '9mobile_data': 'etisalat_data' };
+export const MELE_AIRTIME = { mtn: 'MTN', airtel: 'AIRTEL', glo: 'GLO', '9mobile': '9MOBILE' };
+export const GSUBZ_AIRTIME = { mtn: 'mtn', airtel: 'airtel', glo: 'glo', '9mobile': 'etisalat' };
+
+export function normalizeMeleNetwork(value) {
+    const n = String(value || '').toUpperCase();
+    if (n.indexOf('9MOBILE') !== -1 || n.indexOf('ETISALAT') !== -1 || n === 'T2') return '9MOBILE';
+    return n;
+}
+
+export function parsePins(message) {
+    const text = String(message || '');
+    const out = [];
+    const re = /([A-Za-z0-9]+)\s*<=>\s*([A-Za-z0-9]+)/g;
+    let m = re.exec(text);
+    while (m) {
+        const a = m[1];
+        const b = m[2];
+        const aLetters = /[A-Za-z]/.test(a);
+        const bLetters = /[A-Za-z]/.test(b);
+        if (aLetters && !bLetters) out.push({ pin: b, serial: a });
+        else out.push({ pin: a, serial: b });
+        m = re.exec(text);
+    }
+    return out;
+}
+
+export function extraFrom(kind, message, amount) {
+    if (kind === 'exam') {
+        const pins = parsePins(message);
+        return pins.length ? { pins: pins } : {};
+    }
+    if (kind === 'electricity') {
+        const m = String(message || '').match(/token\s*:?\s*([0-9][0-9\s-]{7,})/i);
+        const token = m ? m[1].trim() : '';
+        return token ? { token: token, units: '', face_amount: amount } : {};
+    }
+    return {};
+}
 
 const snippet = (text) => String(text === undefined || text === null ? '' : text).replace(/\s+/g, ' ').slice(0, 200);
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -69,8 +107,10 @@ async function bilalStatus() {
 
 const meleHeaders = (env) => ({
     Authorization: 'Token ' + env.MELE_API_SCRETE_KEY,
+    'X-API-Key': env.MELE_API_SCRETE_KEY,
     'Content-Type': 'application/json',
-    Accept: 'application/json'
+    Accept: 'application/json',
+    'User-Agent': 'AmanData/1.0'
 });
 
 function meleRead(res, text, lookup) {
@@ -89,18 +129,17 @@ function meleRead(res, text, lookup) {
 }
 
 async function meleBuy(env, request, ref) {
+    const kind = request.kind || 'data';
+    const url = kind === 'airtime' ? '/topup' : '/data';
+    const payload = kind === 'airtime'
+        ? { network: MELE_AIRTIME[request.network], phone: request.phone, amount: Number(request.amount), reference: ref, 'request-id': ref }
+        : { network: MELE_NETWORKS[request.netKey], phone: request.phone, plan: Number(request.plan_id), 'request-id': ref, bypass: false };
     try {
-        const res = await fetch(MELE_BASE + '/data', {
+        const res = await fetch(MELE_BASE + url, {
             method: 'POST',
             redirect: 'manual',
             headers: meleHeaders(env),
-            body: JSON.stringify({
-                network: MELE_NETWORKS[request.netKey],
-                phone: request.phone,
-                plan: Number(request.plan_id),
-                'request-id': ref,
-                bypass: false
-            }),
+            body: JSON.stringify(payload),
             signal: AbortSignal.timeout(PROVIDER_TIMEOUT)
         });
         return meleRead(res, await res.text(), false);
@@ -111,7 +150,7 @@ async function meleBuy(env, request, ref) {
 
 async function meleStatus(env, ref) {
     try {
-        const res = await fetch(MELE_BASE + '/data/status?ref=' + encodeURIComponent(ref), {
+        const res = await fetch(MELE_BASE + '/transaction/status?ref=' + encodeURIComponent(ref), {
             headers: meleHeaders(env),
             signal: AbortSignal.timeout(LOOKUP_TIMEOUT)
         });
@@ -145,19 +184,50 @@ function gsubzRead(res, text, lookup) {
     return { state: state, message: message, cost: cost, data: data };
 }
 
+function gsubzFields(request, ref) {
+    const kind = request.kind || 'data';
+    if (kind === 'airtime') {
+        return { serviceID: GSUBZ_AIRTIME[request.network], amount: String(request.amount), phone: request.phone, requestID: ref };
+    }
+    if (kind === 'exam') {
+        return { serviceID: request.service_id, plan: String(request.plan), amount: '', phone: request.phone, requestID: ref };
+    }
+    if (kind === 'cable') {
+        return {
+            serviceID: request.service_id,
+            variation_code: request.variation_code,
+            phone: request.phone,
+            amount: '',
+            customerID: request.iuc,
+            requestID: ref
+        };
+    }
+    if (kind === 'electricity') {
+        return {
+            serviceID: request.service_id,
+            phone: request.phone,
+            customerID: request.meter,
+            amount: String(request.amount),
+            variation_code: request.meter_type,
+            requestID: ref
+        };
+    }
+    return {
+        serviceID: request.service_id || GSUBZ_SERVICES[request.netKey],
+        plan: String(request.plan_id),
+        amount: '',
+        phone: request.phone,
+        requestID: ref
+    };
+}
+
 async function gsubzBuy(env, request, ref) {
     try {
         const res = await fetch(GSUBZ_BASE + '/api/pay/', {
             method: 'POST',
             redirect: 'manual',
             headers: gsubzHeaders(env),
-            body: gsubzForm(env, {
-                serviceID: request.service_id || GSUBZ_SERVICES[request.netKey],
-                plan: String(request.plan_id),
-                amount: '',
-                phone: request.phone,
-                requestID: ref
-            }),
+            body: gsubzForm(env, gsubzFields(request, ref)),
             signal: AbortSignal.timeout(PROVIDER_TIMEOUT)
         });
         return gsubzRead(res, await res.text(), false);
@@ -193,13 +263,44 @@ async function rateGate(env, name, limit) {
     }
 }
 
+function melePlanList(data) {
+    if (Array.isArray(data)) return data;
+    if (!data || typeof data !== 'object') return null;
+    const d = data.data;
+    if (Array.isArray(d)) return d;
+    if (d && Array.isArray(d.plans)) return d.plans;
+    if (d && d.plans && typeof d.plans === 'object') {
+        const out = [];
+        Object.keys(d.plans).forEach((k) => {
+            if (Array.isArray(d.plans[k])) d.plans[k].forEach((p) => out.push(Object.assign({ network: k }, p)));
+        });
+        if (out.length) return out;
+    }
+    if (Array.isArray(data.plans)) return data.plans;
+    return null;
+}
+
 export async function listMelePlans(env) {
-    const res = await fetch(MELE_BASE + '/data/plans', { headers: meleHeaders(env), signal: AbortSignal.timeout(PLANS_TIMEOUT) });
-    const text = await res.text();
-    const data = parseJson(text);
-    const list = data && data.data && Array.isArray(data.data.plans) ? data.data.plans : null;
-    if (!res.ok || !list) throw new Error('Mele plans ' + res.status + ': ' + snippet(text));
-    return list;
+    const key = env.MELE_API_SCRETE_KEY;
+    if (!key) throw new Error('MELE_API_SCRETE_KEY is missing in Cloudflare.');
+    const variants = [{ Authorization: 'Token ' + key }, { Authorization: 'Bearer ' + key }, { 'X-API-Key': key }];
+    let last = 'no answer';
+    for (const extra of variants) {
+        try {
+            const res = await fetch(MELE_BASE + '/data/plans', {
+                headers: Object.assign({ Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; AmanData/1.0)' }, extra),
+                signal: AbortSignal.timeout(PLANS_TIMEOUT)
+            });
+            const text = await res.text();
+            const data = parseJson(text);
+            const list = melePlanList(data);
+            if (res.ok && list && list.length) return list;
+            last = 'HTTP ' + res.status + ' ' + (data && data.message ? String(data.message) : snippet(text));
+        } catch (err) {
+            last = snippet(err && err.message) || 'no answer';
+        }
+    }
+    throw new Error('Mele plans: ' + last);
 }
 
 export async function listGsubzPlans(env, service) {
@@ -230,7 +331,7 @@ async function bilalCost(env, netKey, planId) {
 
 async function meleCost(env, netKey, planId) {
     const list = await listMelePlans(env);
-    const found = list.find((p) => String(p.plan_id) === planId && String(p.network || '').toUpperCase() === MELE_NETWORKS[netKey]);
+    const found = list.find((p) => String(p.plan_id) === planId && normalizeMeleNetwork(p.network) === MELE_NETWORKS[netKey]);
     return found ? positiveOrNull(found.price) : null;
 }
 
@@ -258,6 +359,7 @@ export const PROVIDERS = {
         label: 'Plan 1 · Bilal',
         ownerPercent: 40,
         canLookup: false,
+        supports: ['data'],
         ready: (env) => Boolean(env.BILAL_API_KEY),
         buy: bilalBuy,
         status: bilalStatus,
@@ -267,6 +369,7 @@ export const PROVIDERS = {
         label: 'Plan 2 · Mele',
         ownerPercent: 50,
         canLookup: true,
+        supports: ['data', 'airtime'],
         ready: (env) => Boolean(env.MELE_API_SCRETE_KEY),
         buy: meleBuy,
         status: meleStatus,
@@ -276,6 +379,7 @@ export const PROVIDERS = {
         label: 'Plan 3 · Gsubz',
         ownerPercent: 50,
         canLookup: true,
+        supports: ['data', 'airtime', 'electricity', 'cable', 'exam'],
         ready: (env) => Boolean(env.GSUBZ_API_KEYS),
         buy: gsubzBuy,
         status: gsubzStatus,
