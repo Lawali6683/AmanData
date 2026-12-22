@@ -131,6 +131,9 @@ async function run() {
     if (!w) {
         page.innerHTML = '<div class="banner bad">INVALID ID: this worker ID does not exist in AmanData records.</div>';
         hideLoader();
+        const wrapBad = document.getElementById('appContainer');
+        if (embed) wrapBad.style.cssText += ';opacity:1;visibility:visible;transform:none;display:block';
+        else reveal(wrapBad, 1200);
         window.__ready = true;
         return;
     }
@@ -152,7 +155,7 @@ async function run() {
         '<div class="tt"><h3>TERMS &amp; NOTICE</h3><ol><li>This card is the property of AmanData and must be returned on request.</li><li>It identifies the holder as an authorised AmanData worker.</li><li>It is not transferable and must be carried on official duties.</li><li>It gives the holder no authority beyond the assigned role.</li><li>Report loss immediately to AmanData.</li><li>Verify this worker by scanning the QR code below.</li></ol></div>' +
         '<div class="bc">' + barcode(w.code) + '</div><div class="bt">' + e(w.code) + '</div><div class="ln"></div>' +
         '<div class="qrb"><div class="qr" id="qr"></div>Scan to verify</div>' +
-        '<div class="sgb"><div class="sw"><img src="' + A.sig + '" crossorigin="anonymous"><img class="stp" src="' + A.stamp + '" crossorigin="anonymous"></div><div class="sl"></div><b>Garzali Samaila</b><br>CEO, AmanData</div>' +
+        '<div class="sgb"><div class="sw"><img src="' + A.sig + '" crossorigin="anonymous"><img class="stp" src="' + A.stamp + '" crossorigin="anonymous"></div><div class="sl"></div><b>Gazali Samaila</b><br>CEO, AmanData</div>' +
         '<div class="ft">amandataapp@gmail.com &bull; 0706 073 9494 &bull; www.amandata.com.ng<br>No 11 in front of 100 Housing Estate, Gusau, Zamfara State &bull; CAC RC 9713385</div></div>' +
         '</div>' +
         
@@ -168,12 +171,14 @@ async function run() {
         '<li>Breach of this agreement may lead to immediate termination and legal action under the laws of the Federal Republic of Nigeria.</li>' +
         '<li>The terms of remuneration and working hours are as communicated in writing by the Company.</li></ol>' +
         '<div class="sig"><div><div class="l"><img src="' + e(w.photo_url) + '" crossorigin="anonymous" style="border-radius:6px"></div><b>' + e(w.full_name) + '</b><br>Worker &bull; ' + e(w.position) + '</div>' +
-        '<div><div class="l"><img src="' + A.sig + '" crossorigin="anonymous"><img src="' + A.stamp + '" crossorigin="anonymous"></div><b>Garzali Samaila</b><br>CEO, AmanData</div></div>' +
+        '<div><div class="l"><img src="' + A.sig + '" crossorigin="anonymous"><img src="' + A.stamp + '" crossorigin="anonymous"></div><b>Gazali Samaila</b><br>CEO, AmanData</div></div>' +
         '<div class="ft">AmanData &bull; Clean Data. Pure Insight. &bull; amandataapp@gmail.com &bull; CAC RC 9713385</div></div></div>';
     new QRCode(document.getElementById('qr'), { text: url, width: 184, height: 184, colorDark: '#031642', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
     await waitImages(page);
     hideLoader();
-    if (!embed) reveal(document.getElementById('appContainer'), 1200);
+    const wrap = document.getElementById('appContainer');
+    if (embed) { wrap.style.cssText += ';opacity:1;visibility:visible;transform:none;filter:none;display:block;min-height:0;background:transparent'; document.documentElement.style.background = '#fff'; }
+    else reveal(wrap, 1200);
     window.__ready = true;
 }
 
