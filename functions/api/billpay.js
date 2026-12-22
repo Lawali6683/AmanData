@@ -1,328 +1,276 @@
-import { json, rest, snippet, round2, parseList } from './walletcore.js';
-import { listMelePlans, listGsubzPlans, normalizeMeleNetwork, GSUBZ_SERVICES } from './providers.js';
-import { requireAdmin } from './vendops.js';
+import { MSG, fail, isUuid, readBody, pickRequestId, round2, serviceCharge, firstRow, parseList, positiveOrNull, processPurchase } from './walletcore.js';
+import { PROVIDERS, extraFrom, parsePins, listGsubzPlans } from './providers.js';
 
-const MAX_HIDE_RATIO = 0.6;
+const NETWORK_NAMES = { mtn: 'MTN', airtel: 'AIRTEL', glo: 'GLO', '9mobile': '9MOBILE' };
 
-const DATA_GROUPS = [
-    { key: 'mtn_plan', label: 'MTN', net: 'MTN' },
-    { key: 'itel_data', label: 'AIRTEL', net: 'AIRTEL' },
-    { key: 'glo_data', label: 'GLO', net: 'GLO' },
-    { key: '9mobile_data', label: '9MOBILE', net: '9MOBILE' }
-];
-
-const CABLE_GROUPS = [
-    { key: 'DSTV', label: 'DSTV', service: 'dstv' },
-    { key: 'GOTV', label: 'GOTV', service: 'gotv' },
-    { key: 'STARTIME', label: 'STARTIMES', service: 'startimes' }
-];
-
-const EXAM_GROUPS = [
-    { key: 'wec_data', label: 'WAEC', service: 'waec' },
-    { key: 'neco_data', label: 'NECO', service: 'neco' },
-    { key: 'nabteb_data', label: 'NABTEB', service: 'nabteb' }
-];
-
-const GSUBZ_TYPES = { mtn_plan: 'Gifting', itel_data: 'Cooperate', glo_data: 'Cooperate', '9mobile_data': 'Gifting' };
-
-const meleType = (name) => {
-    const n = String(name || '').toUpperCase();
-    if (n.indexOf('CORPORATE') !== -1 || n.indexOf('COOP') !== -1) return 'Cooperate';
-    if (n.indexOf('SME') !== -1) return 'SME';
-    if (n.indexOf('GIFT') !== -1) return 'Gifting';
-    return '';
+const CABLES = {
+    DSTV: { column: 'DSTV', service: 'dstv', name: 'DSTV' },
+    GOTV: { column: 'GOTV', service: 'gotv', name: 'GOTV' },
+    STARTIMES: { column: 'STARTIME', service: 'startimes', name: 'STARTIMES' }
 };
 
-const splitName = (display) => {
-    const parts = String(display || '').split(' - ');
-    return { name: parts[0].trim(), day: parts.length > 1 ? parts.slice(1).join(' - ').trim() : '' };
+const EXAMS = {
+    wec_data: { service: 'waec', name: 'WAEC' },
+    neco_data: { service: 'neco', name: 'NECO' },
+    nabteb_data: { service: 'nabteb', name: 'NABTEB' }
 };
 
-const CONFIG = {
-    mele: {
-        groups: DATA_GROUPS,
-        table: 'plan2',
-        raw: 'aipplan2',
-        fetchGroup: async (g, get) => (await get('mele'))
-            .filter((p) => normalizeMeleNetwork(p.network) === g.net)
-            .map((p) => ({
-                uid: String(p.plan_id),
-                name: p.plan_name || String(p.data_size || p.plan_id),
-                sub: [p.plan_type || meleType(p.plan_name), p.validity].filter(Boolean).join(' • '),
-                cost: Number(p.price),
-                entry: { plan_id: String(p.plan_id), plan_name: p.plan_name || '', plan_type: p.plan_type || meleType(p.plan_name), plan_day: p.validity || '' }
-            }))
-    },
-    gsubz_exam: {
-        groups: EXAM_GROUPS,
-        table: 'exam3',
-        raw: 'aipexam3',
-        fetchGroup: async (g, get) => (await get('gsubz:' + g.service)).map((p) => ({
-            uid: String(p.value),
-            name: p.displayName,
-            sub: g.label,
-            cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
-            entry: { plan_id: String(p.value), exam_id: String(p.value), exam_name: p.displayName, mode: '', service_id: g.service }
-        }))
-    },
-    gsubz_cable: {
-        groups: CABLE_GROUPS,
-        table: 'cable3',
-        raw: 'aipcable3',
-        fetchGroup: async (g, get) => (await get('gsubz:' + g.service)).map((p) => ({
-            uid: String(p.value),
-            name: p.displayName,
-            sub: g.label,
-            cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
-            entry: { plan_id: String(p.value), plan_name: p.displayName, cable_name: g.key, service_id: g.service }
-        }))
-    },
-    gsubz: {
-        groups: DATA_GROUPS,
-        table: 'plan3',
-        raw: 'aipplan3',
-        fetchGroup: async (g, get) => {
-            const service = GSUBZ_SERVICES[g.key];
-            return (await get('gsubz:' + service)).map((p) => {
-                const parts = splitName(p.displayName);
+const DISCO_KEYWORDS = [
+    ['ikeja', 'ikeja-electric'],
+    ['eko', 'eko-electric'],
+    ['abuja', 'abuja-electric'],
+    ['kano', 'kano-electric'],
+    ['enugu', 'enugu-electric'],
+    ['port', 'portharcourt-electric'],
+    ['harcourt', 'portharcourt-electric'],
+    ['ibadan', 'ibadan-electric'],
+    ['jos', 'jos-electric'],
+    ['kaduna', 'kaduna-electric'],
+    ['benin', 'benin-electric'],
+    ['aba', 'aba-electric'],
+    ['yola', 'yola-electric']
+];
+
+function discoService(name) {
+    const text = String(name || '').toLowerCase();
+    const hit = DISCO_KEYWORDS.find((k) => new RegExp('\\b' + k[0] + '\\b').test(text));
+    return hit ? hit[1] : '';
+}
+
+async function catalogOf(request, type) {
+    try {
+        const url = new URL('/api/catalog?type=' + type, request.url);
+        const res = await fetch(url.toString(), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+        const data = await res.json();
+        return data && data.success ? data : null;
+    } catch (err) {
+        return null;
+    }
+}
+
+function ruleOf(row) {
+    return { mode: row && row.mode === 'fixed' ? 'fixed' : 'percent', value: row ? Number(row.value) || 0 : 0 };
+}
+
+function airtimeOrder(request, env, providerName, input) {
+    return async () => {
+        if (providerName === 'gsubz' && input.amount < 100) return fail('The minimum airtime on this plan is ₦100.', 400);
+        const catalog = await catalogOf(request, 'airtime');
+        if (!catalog) return fail(MSG.server, 500);
+        const row = (Array.isArray(catalog.networks) ? catalog.networks : []).find((n) => String(n.item_id) === input.network);
+        if (!row || row.enabled === false) return fail('Airtime is not available for this network now.', 400);
+        const fee = serviceCharge(ruleOf(row), input.amount);
+        const name = NETWORK_NAMES[input.network];
+        return {
+            total: round2(input.amount + fee),
+            cost: null,
+            phone: input.phone,
+            tx: { type: 'airtime purchase', title: name + ' airtime to ' + input.phone },
+            request: { kind: 'airtime', network: input.network, phone: input.phone, amount: input.amount },
+            success: () => ({ body: { message: '₦' + input.amount + ' ' + name + ' airtime has been sent to ' + input.phone + '.' } })
+        };
+    };
+}
+
+function electricityOrder(request, env, input) {
+    return async () => {
+        const catalog = await catalogOf(request, 'electricity');
+        if (!catalog) return fail(MSG.server, 500);
+        const row = (Array.isArray(catalog.discos) ? catalog.discos : []).find((d) => String(d.plan_id) === input.disco);
+        if (!row || row.enabled === false) return fail('This electricity company is not available now.', 400);
+        const serviceId = discoService(row.disco_name);
+        if (!serviceId) return fail('This electricity company is not available on this plan.', 400);
+        const fee = serviceCharge(ruleOf(row), input.amount);
+        return {
+            total: round2(input.amount + fee),
+            cost: null,
+            phone: input.phone,
+            tx: { type: 'electricity purchase', title: row.disco_name + ' ' + input.meterType + ' ' + input.meter },
+            request: { kind: 'electricity', service_id: serviceId, meter: input.meter, meter_type: input.meterType, phone: input.phone || '08000000000', amount: input.amount },
+            success: (outcome) => {
+                const text = (outcome.data && outcome.data.api_response) || outcome.message;
+                const extra = extraFrom('electricity', text, input.amount);
                 return {
-                    uid: String(p.value),
-                    name: p.displayName,
-                    sub: service,
-                    cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
-                    entry: { plan_id: String(p.value), plan_name: parts.name, plan_type: GSUBZ_TYPES[g.key], plan_day: parts.day, service_id: service }
+                    extra: extra,
+                    body: { message: 'Electricity payment successful.', token: extra.token || '', units: '', amount: input.amount }
                 };
-            });
+            }
+        };
+    };
+}
+
+function cableOrder(env, input) {
+    return async () => {
+        const cable = CABLES[input.cable];
+        const row = await firstRow(env, 'cable3');
+        const plan = parseList(row ? row[cable.column] : null).find((p) => String(p.plan_id) === input.planId && p.hidden !== true);
+        const price = plan ? round2(Number(plan.price)) : 0;
+        if (!plan || !(price > 0)) return fail('This package is no longer available.', 400);
+
+        let cost = null;
+        try {
+            const list = await listGsubzPlans(env, cable.service);
+            const found = list.find((p) => String(p.value) === input.planId);
+            cost = found ? positiveOrNull(found.api_price !== undefined ? found.api_price : found.price) : null;
+        } catch (err) {
+            cost = null;
         }
-    }
-};
+        if (cost === null) {
+            try {
+                const raw = await firstRow(env, 'aipcable3');
+                const saved = parseList(raw ? raw[cable.column] : null).find((p) => String(p.plan_id) === input.planId);
+                cost = saved ? positiveOrNull(saved.amount) : null;
+            } catch (err) {
+                cost = null;
+            }
+        }
+        if (cost !== null && price < cost) return fail('This package is temporarily unavailable. Please try again later.', 400);
 
-class AppError extends Error {
-    constructor(message, status) {
-        super(message);
-        this.status = status || 500;
-    }
+        return {
+            total: price,
+            cost: cost,
+            phone: input.phone,
+            tx: { type: 'tv subscription', title: cable.name + ' ' + plan.plan_name + ' for ' + input.iuc },
+            request: { kind: 'cable', service_id: cable.service, variation_code: input.planId, iuc: input.iuc, phone: input.phone || '08000000000' },
+            failed: 'The renewal could not be completed. You have not been charged.',
+            success: () => ({ body: { message: plan.plan_name + ' has been renewed for ' + input.iuc + '.' } })
+        };
+    };
 }
 
-async function sb(env, path, options) {
-    const res = await rest(env, path, options);
-    if (!res.ok) throw new AppError('Database ' + res.status + ' on ' + path.split('?')[0] + ': ' + snippet(res.data && res.data.message ? res.data.message : res.data), 500);
-    return res.data;
-}
+function examOrder(env, input) {
+    return async () => {
+        const exam = EXAMS[input.examKey];
+        const row = await firstRow(env, 'exam3');
+        const item = parseList(row ? row[input.examKey] : null).find((x) => String(x.exam_id) === input.examId && x.hidden !== true);
+        const price = item ? round2(Number(item.price)) : 0;
+        if (!item || !(price > 0)) return fail('This exam pin is no longer available.', 400);
 
-async function saveRow(env, table, patch) {
-    const rows = await sb(env, table + '?select=id&limit=1');
-    if (rows && rows[0]) {
-        await sb(env, table + '?id=eq.' + encodeURIComponent(rows[0].id), { method: 'PATCH', body: JSON.stringify(patch) });
-    } else {
-        await sb(env, table, { method: 'POST', body: JSON.stringify(Object.assign({ id: 'main' }, patch)) });
-    }
+        let cost = null;
+        try {
+            const list = await listGsubzPlans(env, exam.service);
+            const found = list.find((p) => String(p.value) === input.examId);
+            cost = found ? positiveOrNull(found.api_price !== undefined ? found.api_price : found.price) : null;
+        } catch (err) {
+            cost = null;
+        }
+        if (cost === null) {
+            try {
+                const raw = await firstRow(env, 'aipexam3');
+                const saved = parseList(raw ? raw[input.examKey] : null).find((x) => String(x.exam_id) === input.examId);
+                cost = saved ? positiveOrNull(saved.amount) : null;
+            } catch (err) {
+                cost = null;
+            }
+        }
+        if (cost !== null && price < cost) return fail('This exam pin is temporarily unavailable. Please try again later.', 400);
+
+        const name = String(item.exam_name || exam.name);
+        return {
+            total: price,
+            cost: cost,
+            phone: input.phone,
+            tx: { type: 'exam pin', title: name },
+            request: { kind: 'exam', service_id: exam.service, plan: input.examId, phone: input.phone || '08000000000' },
+            success: (outcome) => {
+                const text = (outcome.data && outcome.data.api_response) || outcome.message;
+                let pins = parsePins(text);
+                if (!pins.length) pins = [{ pin: String(text || ''), serial: '' }];
+                return { extra: { pins: pins }, body: { message: name + ' pin was purchased successfully.', pins: pins } };
+            }
+        };
+    };
 }
 
 export async function onRequestPost(context) {
     const { request, env } = context;
-    try {
-        if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ success: false, message: 'Server setup is incomplete.' }, 200);
-        const denied = await requireAdmin(request, env);
-        if (denied) return denied;
 
-        let body = null;
-        try {
-            body = await request.json();
-        } catch (err) {
-            return json({ success: false, message: 'Invalid request.' }, 400);
-        }
-        if (!body || typeof body !== 'object') return json({ success: false, message: 'Invalid request.' }, 400);
+    const body = await readBody(request);
+    if (!body) return fail(MSG.invalid, 400);
 
-        const cfg = CONFIG[String(body.provider || '')];
-        if (!cfg) return json({ success: false, message: 'Invalid request.' }, 400);
-        const GROUPS = cfg.groups;
-
-        const memo = {};
-        const get = (key) => {
-            if (!memo[key]) {
-                memo[key] = key === 'mele' ? listMelePlans(env) : listGsubzPlans(env, key.slice(6));
-            }
-            return memo[key];
-        };
-        const fetchGroup = async (g) => (await cfg.fetchGroup(g, get)).filter((it) => isFinite(it.cost) && it.cost > 0);
-        const rawOf = (it) => Object.assign({}, it.entry, { amount: it.cost });
-
-        if (body.action === 'diagnose') {
-            const tables = {};
-            for (const name of [cfg.table, cfg.raw, 'vend_log']) {
-                try {
-                    const res = await rest(env, name + '?select=*&limit=1');
-                    tables[name] = res.ok ? 'ok' : res.status + ': ' + snippet(res.data && res.data.message);
-                } catch (err) {
-                    tables[name] = 'unreachable: ' + snippet(err && err.message);
-                }
-            }
-            let probe = null;
-            try {
-                const list = body.provider === 'mele' ? await get('mele') : await get('gsubz:' + (body.provider === 'gsubz_cable' ? 'dstv' : body.provider === 'gsubz_exam' ? 'waec' : GSUBZ_SERVICES.mtn_plan));
-                probe = { ok: true, count: list.length, sample: list[0] || null };
-            } catch (err) {
-                probe = { ok: false, error: snippet(err && err.message) };
-            }
-            return json({
-                success: true,
-                env: {
-                    MELE_API_SCRETE_KEY: Boolean(env.MELE_API_SCRETE_KEY),
-                    MELE_SECRET_HASH: Boolean(env.MELE_SECRET_HASH),
-                    GSUBZ_API_KEYS: Boolean(env.GSUBZ_API_KEYS),
-                    GSUBZ_WEBHOOK_SECRET: Boolean(env.GSUBZ_WEBHOOK_SECRET),
-                    LOCK_KV: Boolean(env.LOCK_KV)
-                },
-                tables: tables,
-                provider: probe
-            });
-        }
-
-        if (body.action === 'load') {
-            const errors = [];
-            const results = await Promise.all(GROUPS.map((g) => fetchGroup(g).catch((err) => {
-                errors.push(g.label + ': ' + err.message);
-                return null;
-            })));
-            if (results.every((r) => r === null)) {
-                return json({ success: false, message: 'Could not load plans from the provider. ' + errors.slice(0, 2).join(' | ') }, 200);
-            }
-
-            let warning = errors.length ? 'Some groups failed. ' + errors.join(' | ') : '';
-            const rawPatch = {};
-            GROUPS.forEach((g, i) => {
-                if (results[i]) rawPatch[g.key] = results[i].map(rawOf);
-            });
-            if (Object.keys(rawPatch).length) {
-                try {
-                    await saveRow(env, cfg.raw, rawPatch);
-                } catch (err) {
-                    warning += ' Could not update the ' + cfg.raw + ' table: ' + err.message;
-                }
-            }
-
-            const rows = await sb(env, cfg.table + '?select=*&limit=1');
-            const row = rows && rows[0] ? rows[0] : {};
-
-            const columns = {};
-            const dirty = {};
-            let hiddenNow = 0;
-            let shownAgain = 0;
-            GROUPS.forEach((g, i) => {
-                const result = results[i];
-                if (!result || !result.length) return;
-                columns[g.key] = parseList(row[g.key]);
-                const ids = {};
-                result.forEach((it) => { ids[it.uid] = true; });
-                const mine = columns[g.key].filter((e) => e);
-                const missing = mine.filter((e) => !ids[String(e.plan_id)]);
-                if (mine.length >= 4 && missing.length / mine.length > MAX_HIDE_RATIO) {
-                    warning += ' ' + g.label + ': too many plans are missing at the provider, so nothing was hidden. Check the provider.';
-                    return;
-                }
-                const fresh = {};
-                result.forEach((it) => { fresh[it.uid] = it.entry; });
-                mine.forEach((e) => {
-                    const gone = !ids[String(e.plan_id)];
-                    if (!gone && fresh[String(e.plan_id)]) {
-                        const info = fresh[String(e.plan_id)];
-                        ['plan_name', 'plan_type', 'plan_day', 'service_id'].forEach((k) => {
-                            if (info[k] !== undefined && e[k] !== info[k]) {
-                                e[k] = info[k];
-                                dirty[g.key] = true;
-                            }
-                        });
-                    }
-                    if (gone && e.hidden !== true) {
-                        e.hidden = true;
-                        dirty[g.key] = true;
-                        hiddenNow += 1;
-                    } else if (!gone && e.hidden === true) {
-                        delete e.hidden;
-                        dirty[g.key] = true;
-                        shownAgain += 1;
-                    }
-                });
-            });
-            if (Object.keys(dirty).length) {
-                const hidePatch = {};
-                Object.keys(dirty).forEach((key) => { hidePatch[key] = columns[key]; });
-                try {
-                    await saveRow(env, cfg.table, hidePatch);
-                    Object.keys(hidePatch).forEach((key) => { row[key] = hidePatch[key]; });
-                } catch (err) {
-                    warning += ' Could not hide removed plans: ' + err.message;
-                }
-            }
-
-            const live = {};
-            const saved = {};
-            GROUPS.forEach((g, i) => {
-                live[g.key] = (results[i] || []).map((it) => ({ uid: it.uid, name: it.name, sub: it.sub, cost: it.cost }));
-                saved[g.key] = {};
-                parseList(row[g.key]).forEach((e) => { saved[g.key][String(e.plan_id)] = Number(e.price); });
-            });
-            return json({
-                success: true,
-                groups: GROUPS.map((g) => ({ key: g.key, label: g.label })),
-                live: live,
-                saved: saved,
-                hidden_now: hiddenNow,
-                shown_again: shownAgain,
-                warning: warning.trim() || undefined
-            });
-        }
-
-        if (body.action === 'save') {
-            const group = GROUPS.find((g) => g.key === String(body.group || ''));
-            const items = Array.isArray(body.items) ? body.items : [];
-            if (!group || !items.length || items.length > 500) return json({ success: false, message: 'Invalid request.' }, 400);
-
-            const fresh = await fetchGroup(group);
-            const rows = await sb(env, cfg.table + '?select=*&limit=1');
-            const list = parseList(rows && rows[0] ? rows[0][group.key] : []);
-            const prices = {};
-
-            for (const item of items) {
-                const it = fresh.find((p) => p.uid === String(item.uid));
-                const markup = Number(item.markup);
-                if (!it || !isFinite(markup) || markup < 0 || markup > 100000) continue;
-                const price = round2(it.cost + markup);
-                const entry = Object.assign({}, it.entry, { price: price });
-                const at = list.findIndex((e) => String(e.plan_id) === it.uid);
-                if (at >= 0) list[at] = entry;
-                else list.push(entry);
-                prices[it.uid] = price;
-            }
-
-            if (!Object.keys(prices).length) return json({ success: false, message: 'No valid items to save.' }, 400);
-            const patch = {};
-            patch[group.key] = list;
-            await saveRow(env, cfg.table, patch);
-            return json({ success: true, message: Object.keys(prices).length + ' price(s) saved successfully.', prices: prices });
-        }
-
-        if (body.action === 'remove') {
-            const group = GROUPS.find((g) => g.key === String(body.group || ''));
-            const uids = Array.isArray(body.uids) ? body.uids.map((u) => String(u)) : [];
-            if (!group || !uids.length || uids.length > 500) return json({ success: false, message: 'Invalid request.' }, 400);
-
-            const rows = await sb(env, cfg.table + '?select=*&limit=1');
-            const list = parseList(rows && rows[0] ? rows[0][group.key] : []);
-            const kept = list.filter((e) => !(e && uids.indexOf(String(e.plan_id)) !== -1));
-            const removed = list.length - kept.length;
-            if (!removed) return json({ success: true, message: 'Nothing to remove.', removed: 0 });
-
-            const patch = {};
-            patch[group.key] = kept;
-            await saveRow(env, cfg.table, patch);
-            return json({ success: true, message: removed + ' plan(s) removed from sale.', removed: removed });
-        }
-
-        return json({ success: false, message: 'Invalid request.' }, 400);
-    } catch (err) {
-        const message = err instanceof AppError ? err.message : 'Something went wrong: ' + snippet(err && err.message);
-        return json({ success: false, message: message }, 200);
+    const providerName = String(body.provider || '');
+    const service = String(body.service || '');
+    const provider = PROVIDERS[providerName];
+    if (!provider || providerName === 'bilal' || provider.supports.indexOf(service) === -1) {
+        return fail('This service is not available on this plan.', 400);
     }
+
+    const uuid = String(body.uuid || '');
+    const pin = String(body.pin || '');
+    if (!isUuid(uuid) || !/^\d{4}$/.test(pin)) return fail(MSG.details, 400);
+
+    const phone = String(body.phone || '').trim();
+    const amount = Number(body.amount);
+    const requestId = pickRequestId(body.request_id);
+
+    if (service === 'airtime') {
+        const network = String(body.network || '');
+        if (!NETWORK_NAMES[network] || !/^(0\d{10}|234\d{10})$/.test(phone) || !Number.isInteger(amount) || amount < 50 || amount > 50000) {
+            return fail(MSG.details, 400);
+        }
+        const input = { network: network, phone: phone, amount: amount };
+        return processPurchase(context, {
+            uuid: uuid,
+            pin: pin,
+            reference: 'Airtime_' + requestId,
+            service: 'airtime',
+            provider: providerName,
+            prepare: airtimeOrder(request, env, providerName, input)
+        });
+    }
+
+    if (service === 'electricity') {
+        const meter = String(body.meter || '');
+        const meterType = String(body.meter_type || '');
+        const disco = String(body.disco || '');
+        if (!disco || !/^\d{6,20}$/.test(meter) || (meterType !== 'prepaid' && meterType !== 'postpaid')) return fail(MSG.details, 400);
+        if (phone !== '' && !/^(0\d{10}|234\d{10})$/.test(phone)) return fail(MSG.details, 400);
+        if (!Number.isInteger(amount) || amount < 500 || amount > 500000) return fail(MSG.details, 400);
+        const input = { disco: disco, meter: meter, meterType: meterType, phone: phone, amount: amount };
+        return processPurchase(context, {
+            uuid: uuid,
+            pin: pin,
+            reference: 'Elec_' + requestId,
+            service: 'electricity',
+            provider: providerName,
+            prepare: electricityOrder(request, env, input)
+        });
+    }
+
+    if (service === 'exam') {
+        const examKey = String(body.exam_key || '');
+        const examId = String(body.exam_id || '');
+        if (!EXAMS[examKey] || !/^[A-Za-z0-9_-]{1,40}$/.test(examId) || (phone && !/^(0\d{10}|234\d{10})$/.test(phone))) {
+            return fail(MSG.details, 400);
+        }
+        const input = { examKey: examKey, examId: examId, phone: phone };
+        return processPurchase(context, {
+            uuid: uuid,
+            pin: pin,
+            reference: 'Exam_' + requestId,
+            service: 'exam',
+            provider: providerName,
+            prepare: examOrder(env, input)
+        });
+    }
+
+    if (service === 'cable') {
+        const cable = String(body.cable || '');
+        const iuc = String(body.iuc || '').trim();
+        const planId = String(body.plan_id || '');
+        if (!CABLES[cable] || !/^\d{10,11}$/.test(iuc) || !/^[A-Za-z0-9_.-]{1,60}$/.test(planId) || (phone && !/^(0\d{10}|234\d{10})$/.test(phone))) {
+            return fail(MSG.details, 400);
+        }
+        const input = { cable: cable, iuc: iuc, planId: planId, phone: phone };
+        return processPurchase(context, {
+            uuid: uuid,
+            pin: pin,
+            reference: 'Cable_' + requestId,
+            service: 'cable',
+            provider: providerName,
+            prepare: cableOrder(env, input)
+        });
+    }
+
+    return fail(MSG.invalid, 400);
 }
