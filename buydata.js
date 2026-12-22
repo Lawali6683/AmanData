@@ -28,6 +28,10 @@ const LOGOS = {
         { key: 'glo_data', name: 'GLO', logo: LOGOS.glo },
         { key: '9mobile_data', name: '9MOBILE', logo: LOGOS['9mobile'] }
     ];
+    const TABLE_TABS = [
+        { key: 'plan2', label: 'Smart Plan', icon: 'fa-rocket' },
+        { key: 'plan3', label: 'Saver Plan', icon: 'fa-piggy-bank' }
+    ];
     const TYPE_ORDER = ['sme', 'gifting', 'coop', 'smart'];
     const TYPE_ICONS = { sme: 'fa-bolt', gifting: 'fa-gift', coop: 'fa-users', smart: 'fa-microchip' };
     const BUCKET_ICONS = { daily: 'fa-sun', weekly: 'fa-calendar-week', monthly: 'fa-calendar-days', long: 'fa-hourglass-half', other: 'fa-clock' };
@@ -59,7 +63,7 @@ const LOGOS = {
 
     let uuid = null;
     let balance = 0;
-    let sources = { easy: {}, simple: {} };
+    let sources = { easy: {}, simple: {}, plan2: {}, plan3: {} };
     let extraTabs = [];
     let activeTab = 'easy';
     let activeNet = null;
@@ -245,6 +249,32 @@ const LOGOS = {
         }
     }
 
+    async function loadPlanTables() {
+        const out = { plan2: {}, plan3: {} };
+        let reached = false;
+        await Promise.all(TABLE_TABS.map(async (tab) => {
+            try {
+                const { data, error } = await supabase.from(tab.key).select('*').limit(1);
+                if (error) return;
+                reached = true;
+                const row = data && data[0] ? data[0] : null;
+                if (!row) return;
+                NETWORKS.forEach((n) => {
+                    let list = row[n.key];
+                    if (typeof list === 'string') {
+                        try { list = JSON.parse(list); } catch (err) { list = []; }
+                    }
+                    if (!Array.isArray(list)) return;
+                    const live = list.filter((p) => p && p.hidden !== true && p.plan_id !== undefined && p.plan_id !== null && Number(p.price) > 0);
+                    if (live.length) out[tab.key][n.key] = live;
+                });
+            } catch (err) {
+                return;
+            }
+        }));
+        return { plans: out, reached: reached };
+    }
+
     async function loadProfile() {
         try {
             const { data, error } = await supabase.from('user_profiles').select('user_data').eq('id', uuid);
@@ -259,8 +289,8 @@ const LOGOS = {
     }
 
     async function fetchSources() {
-        const [catalog, extras] = await Promise.all([loadCatalog(), loadExtras()]);
-        const built = { easy: {}, simple: {} };
+        const [catalog, extras, tables] = await Promise.all([loadCatalog(), loadExtras(), loadPlanTables()]);
+        const built = { easy: {}, simple: {}, plan2: {}, plan3: {} };
         if (catalog) {
             built.easy = Object.assign({}, catalog.easy || {});
             built.simple = Object.assign({}, catalog.simple || {});
@@ -268,8 +298,10 @@ const LOGOS = {
                 Object.keys(built.easy).forEach((k) => { if (!catalog.online[SIM_NETWORKS[k]]) delete built.easy[k]; });
             }
         }
+        built.plan2 = tables.plans.plan2;
+        built.plan3 = tables.plans.plan3;
         extras.forEach((t) => { built[t.key] = t.plans; });
-        return { sources: built, extras: extras, failed: !catalog && extras.length === 0 };
+        return { sources: built, extras: extras, failed: !catalog && extras.length === 0 && !tables.reached };
     }
 
     function applyFresh(result) {
@@ -281,7 +313,7 @@ const LOGOS = {
 
     function endpointFor(tab) {
         if (tab === 'easy') return EASY_ENDPOINT;
-        if (tab === 'simple') return API_ENDPOINT;
+        if (tab === 'simple' || tab === 'plan2' || tab === 'plan3') return API_ENDPOINT;
         const found = extraTabs.find((t) => t.key === tab);
         return found ? found.endpoint : API_ENDPOINT;
     }
@@ -301,10 +333,11 @@ const LOGOS = {
 
     function availableTabs() {
         const all = [
-            { key: 'easy', label: 'Easy Power Plan', icon: 'fa-bolt' },
-            { key: 'simple', label: 'Simple Plan', icon: 'fa-layer-group' }
-        ].concat(extraTabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon })));
-        return all;
+            { key: 'easy', label: 'Power Plan', icon: 'fa-bolt' },
+            { key: 'simple', label: 'Easy Plan', icon: 'fa-layer-group' }
+        ].filter((t) => hasPlans(t.key));
+        TABLE_TABS.forEach((t) => { if (hasPlans(t.key)) all.push(t); });
+        return all.concat(extraTabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon })));
     }
 
     function hasAnyPlans() {
@@ -752,4 +785,3 @@ const LOGOS = {
 
     initialize();
 })();
-
