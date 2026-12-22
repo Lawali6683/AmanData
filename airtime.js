@@ -10,9 +10,13 @@ const LOGOS = {
 };
 
 (function () {
-    const API_ENDPOINT = '/api/airtime';
     const CATALOG_ENDPOINT = '/api/catalog?type=airtime';
     const REQUEST_TIMEOUT_MS = 60000;
+    const PROVIDERS = [
+        { key: 'bilal', label: 'Plan 1', icon: 'fa-bolt', endpoint: '/api/airtime' },
+        { key: 'mele', label: 'Plan 2', icon: 'fa-layer-group', endpoint: '/api/billpay' },
+        { key: 'gsubz', label: 'Plan 3', icon: 'fa-cubes', endpoint: '/api/billpay' }
+    ];
     const NETWORKS = [
         { key: 'mtn', name: 'MTN', logo: LOGOS.mtn },
         { key: 'airtel', name: 'AIRTEL', logo: LOGOS.airtel },
@@ -32,13 +36,41 @@ const LOGOS = {
     const amountInput = $('amount');
     const buyBtn = $('btnBuy');
     const pin = pinBoxes($('pinRow'));
+    const provTabs = resolveProvTabs();
 
     let uuid = null;
     let balance = 0;
     let network = null;
+    let provider = PROVIDERS[0];
     let rules = null;
     let attemptId = null;
     let busy = false;
+
+    function resolveProvTabs() {
+        let el = $('provTabs');
+        if (el) return el;
+        el = document.createElement('section');
+        el.className = 'filter-tabs three';
+        el.id = 'provTabs';
+        netGrid.parentNode.insertBefore(el, netGrid);
+        return el;
+    }
+
+    function renderProvTabs() {
+        provTabs.innerHTML = '';
+        PROVIDERS.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tab-btn' + (p.key === provider.key ? ' active' : '');
+            btn.innerHTML = '<i class="fa-solid ' + p.icon + '"></i> ' + escapeHtml(p.label);
+            btn.addEventListener('click', () => {
+                provider = p;
+                attemptId = null;
+                renderProvTabs();
+            });
+            provTabs.appendChild(btn);
+        });
+    }
 
     function newToken() {
         const bytes = new Uint8Array(16);
@@ -173,16 +205,22 @@ const LOGOS = {
         showLoader();
         if (!attemptId) attemptId = newToken();
 
+        const payload = {
+            uuid: uuid,
+            network: network.key,
+            phone: phoneInput.value,
+            amount: amount,
+            pin: pin.value(),
+            request_id: attemptId
+        };
+        if (provider.key !== 'bilal') {
+            payload.provider = provider.key;
+            payload.service = 'airtime';
+        }
+
         let result;
         try {
-            result = await postJson(API_ENDPOINT, {
-                uuid: uuid,
-                network: network.key,
-                phone: phoneInput.value,
-                amount: amount,
-                pin: pin.value(),
-                request_id: attemptId
-            }, REQUEST_TIMEOUT_MS);
+            result = await postJson(provider.endpoint, payload, REQUEST_TIMEOUT_MS);
         } finally {
             hideLoader();
             busy = false;
@@ -217,6 +255,7 @@ const LOGOS = {
             return;
         }
         try {
+            renderProvTabs();
             await Promise.all([loadProfile(), loadRules()]);
             renderNetworks();
         } finally {
