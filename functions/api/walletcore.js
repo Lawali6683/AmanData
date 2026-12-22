@@ -1,4 +1,4 @@
-import { PROVIDER, PROVIDERS, callProvider as bilalCall } from './providers.js';
+import { PROVIDER, PROVIDERS, extraFrom, callProvider as bilalCall } from './providers.js';
 
 export { PROVIDER };
 export const callProvider = bilalCall;
@@ -309,7 +309,9 @@ export async function completeSuccess(context, reference, details, from) {
     const provider = PROVIDERS[row.provider] || PROVIDERS.bilal;
     const state = await txState(env, row.user_id, reference);
     if (state !== 'success') {
-        const args = { p_user: row.user_id, p_reference: reference, p_status: 'success', p_extra: d.extra || {} };
+        const request = row.request && typeof row.request === 'object' ? row.request : {};
+        const extra = d.extra && Object.keys(d.extra).length ? d.extra : extraFrom(request.kind, d.message, Number(row.price));
+        const args = { p_user: row.user_id, p_reference: reference, p_status: 'success', p_extra: extra };
         const settled = await attempt(3, 'settle ' + reference, async () => (await rpc(env, 'wallet_settle', args)).ok);
         if (!settled) {
             console.error('settle failed', reference);
