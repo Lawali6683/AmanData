@@ -22,7 +22,7 @@ export function safeEqual(a, b) {
 export async function requireAdmin(request, env) {
     const root = cleanRoot(env.AUTH_SUPABASE_URL || env.SUPABASE_URL);
     const key = env.AUTH_SUPABASE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!root || !key) return json({ success: false, message: 'Server setup is incomplete.' }, 500);
+    if (!root || !key) return json({ success: false, message: 'Server setup is incomplete.' }, 200);
 
     const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!token) return json({ success: false, message: 'Please sign in first.' }, 401);
@@ -36,10 +36,10 @@ export async function requireAdmin(request, env) {
             signal: AbortSignal.timeout(AUTH_TIMEOUT_MS)
         });
     } catch (err) {
-        return json({ success: false, message: 'Could not verify your access: ' + snippet(err && err.message) }, 502);
+        return json({ success: false, message: 'Could not verify your access: ' + snippet(err && err.message) }, 200);
     }
     if (res.status === 401) return json({ success: false, message: 'Your session has expired. Sign in again.' }, 401);
-    if (!res.ok) return json({ success: false, message: 'Access check failed (' + res.status + ').' }, 500);
+    if (!res.ok) return json({ success: false, message: 'Access check failed (' + res.status + ').' }, 200);
     let allowed = false;
     try {
         allowed = (await res.json()) === true;
