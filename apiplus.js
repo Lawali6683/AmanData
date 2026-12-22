@@ -14,9 +14,15 @@ import { requireSession, accessToken } from './auth.js';
         mtn_plan: LOGOS.mtn,
         itel_data: LOGOS.airtel,
         glo_data: LOGOS.glo,
-        '9mobile_data': LOGOS['9mobile']
+        '9mobile_data': LOGOS['9mobile'],
+        DSTV: 'https://i.imgur.com/XBe4eRi.png',
+        GOTV: 'https://i.imgur.com/eaTdFAU.png',
+        STARTIME: 'https://i.imgur.com/3DbujW2.png',
+        wec_data: 'https://i.imgur.com/jZXQymK.png',
+        neco_data: 'https://i.imgur.com/YHwxsGM.png',
+        nabteb_data: 'https://i.imgur.com/MU3qSXl.png'
     };
-    const LABELS = { mele: 'Plan 2 · Mele plans', gsubz: 'Plan 3 · Gsubz plans' };
+    const LABELS = { mele: 'Plan 2 · Mele plans', gsubz: 'Plan 3 · Gsubz plans', gsubz_cable: 'Plan 3 · Gsubz TV packages', gsubz_exam: 'Plan 3 · Gsubz exam pins' };
 
     mountShell();
     showLoader();
@@ -392,12 +398,16 @@ import { requireSession, accessToken } from './auth.js';
         provider = p;
         $('tabMele').classList.toggle('active', p === 'mele');
         $('tabGsubz').classList.toggle('active', p === 'gsubz');
+        $('tabCable').classList.toggle('active', p === 'gsubz_cable');
+        $('tabExam').classList.toggle('active', p === 'gsubz_exam');
         $('summaryLabel').textContent = LABELS[p];
         activeGroup = null;
         groups = [];
         live = {};
         saved = {};
         planList.innerHTML = '';
+        renderGroups();
+        renderAlert();
         renderSync();
         await reload(false);
     }
@@ -419,6 +429,8 @@ import { requireSession, accessToken } from './auth.js';
     $('btnBack').addEventListener('click', () => { window.location.href = 'admin.html'; });
     $('tabMele').addEventListener('click', () => setProvider('mele'));
     $('tabGsubz').addEventListener('click', () => setProvider('gsubz'));
+    $('tabCable').addEventListener('click', () => setProvider('gsubz_cable'));
+    $('tabExam').addEventListener('click', () => setProvider('gsubz_exam'));
     $('btnRefresh').addEventListener('click', () => reload(true));
     $('btnSync').addEventListener('click', () => reload(true));
     $('btnDiagnose').addEventListener('click', async () => {
