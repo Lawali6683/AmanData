@@ -17,8 +17,12 @@ const LOGOS = {
 };
 
 (function () {
-    const API_ENDPOINT = '/api/edu';
+    const EDU_ENDPOINT = '/api/edu';
     const REQUEST_TIMEOUT_MS = 60000;
+    const SOURCES = [
+        { key: 'bilal', label: 'Plan 1', icon: 'fa-bolt', endpoint: EDU_ENDPOINT },
+        { key: 'gsubz', label: 'Plan 3', icon: 'fa-cubes', endpoint: '/api/billpay' }
+    ];
     const EXAMS = [
         { key: 'wec_data', name: 'WAEC', logo: LOGOS.waec },
         { key: 'neco_data', name: 'NECO', logo: LOGOS.neco },
@@ -39,10 +43,13 @@ const LOGOS = {
     const phoneInput = $('phone');
     const buyBtn = $('btnBuy');
     const pin = pinBoxes($('pinRow'));
+    const sourceTabs = resolveSourceTabs();
 
     let uuid = null;
     let balance = 0;
     let catalog = {};
+    let catalog3 = {};
+    let source = SOURCES[0];
     let exam = null;
     let item = null;
     let verifiedProfile = '';
@@ -50,17 +57,59 @@ const LOGOS = {
     let busy = false;
     let lastPins = [];
 
+    function resolveSourceTabs() {
+        let el = $('srcTabs');
+        if (el) return el;
+        el = document.createElement('section');
+        el.className = 'filter-tabs';
+        el.id = 'srcTabs';
+        examGrid.parentNode.insertBefore(el, examGrid);
+        return el;
+    }
+
+    function hasPlan3() {
+        return EXAMS.some((e) => (catalog3[e.key] || []).length > 0);
+    }
+
+    function currentCatalog() {
+        return source.key === 'gsubz' ? catalog3 : catalog;
+    }
+
+    function renderSourceTabs() {
+        sourceTabs.innerHTML = '';
+        const list = SOURCES.filter((s) => s.key === 'bilal' || hasPlan3());
+        sourceTabs.hidden = list.length < 2;
+        list.forEach((s) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tab-btn' + (s.key === source.key ? ' active' : '');
+            btn.innerHTML = '<i class="fa-solid ' + s.icon + '"></i> ' + escapeHtml(s.label);
+            btn.addEventListener('click', () => {
+                source = s;
+                exam = null;
+                item = null;
+                attemptId = null;
+                verifiedProfile = '';
+                buyForm.classList.add('hidden');
+                renderSourceTabs();
+                renderExams();
+                renderItems();
+            });
+            sourceTabs.appendChild(btn);
+        });
+    }
+
     function newToken() {
         const bytes = new Uint8Array(16);
         crypto.getRandomValues(bytes);
         return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function post(payload, timeoutMs) {
+    async function post(endpoint, payload, timeoutMs) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs || 30000);
         try {
-            const res = await fetch(API_ENDPOINT, {
+            const res = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -105,9 +154,33 @@ const LOGOS = {
         }
     }
 
+    async function loadCatalog3() {
+        catalog3 = {};
+        try {
+            const { data, error } = await supabase.from('exam3').select('*').limit(1);
+            if (error) return;
+            const row = data && data[0] ? data[0] : null;
+            if (!row) return;
+            EXAMS.forEach((e) => {
+                let list = row[e.key];
+                if (typeof list === 'string') {
+                    try { list = JSON.parse(list); } catch (err) { list = []; }
+                }
+                if (!Array.isArray(list)) return;
+                const clean = list
+                    .filter((x) => x && x.hidden !== true && x.exam_id && Number(x.price) > 0)
+                    .map((x) => ({ exam_id: String(x.exam_id), exam_name: x.exam_name || e.name, mode: '', price: Number(x.price) }));
+                if (clean.length) catalog3[e.key] = clean;
+            });
+        } catch (err) {
+            catalog3 = {};
+        }
+    }
+
     function renderExams() {
         examGrid.innerHTML = '';
-        EXAMS.forEach((e) => {
+        const cat = currentCatalog();
+        EXAMS.filter((e) => source.key === 'bilal' || (cat[e.key] || []).length > 0).forEach((e) => {
             const tile = document.createElement('button');
             tile.type = 'button';
             tile.className = 'net-tile' + (exam && exam.key === e.key ? ' active' : '');
@@ -127,7 +200,7 @@ const LOGOS = {
     function renderItems() {
         itemList.innerHTML = '';
         if (!exam) return;
-        const list = catalog[exam.key] || [];
+        const list = currentCatalog()[exam.key] || [];
         if (!list.length) {
             itemList.innerHTML = '<div class="empty-state"><i class="fa-solid fa-circle-xmark empty-icon"></i><h3 class="empty-title">Not Available</h3><p class="empty-desc">This exam pin is not available right now. Please try again later.</p></div>';
             return;
@@ -145,9 +218,10 @@ const LOGOS = {
         });
     }
 
-    function isProfile() { return item && item.mode === 'profile_code'; }
+    function isProfile() { return Boolean(item && item.mode === 'profile_code'); }
+    function fixedQty() { return isProfile() || source.key === 'gsubz'; }
     function qtyValue() {
-        if (isProfile()) return 1;
+        if (fixedQty()) return 1;
         const q = Number(qtyInput.value);
         return Number.isInteger(q) && q >= 1 && q <= 10 ? q : null;
     }
@@ -159,7 +233,7 @@ const LOGOS = {
         profileInput.value = '';
         qtyInput.value = '1';
         $('candRow').classList.add('hidden');
-        $('qtyField').classList.toggle('hidden', isProfile());
+        $('qtyField').classList.toggle('hidden', fixedQty());
         $('profField').classList.toggle('hidden', !isProfile());
         $('fExam').textContent = x.exam_name;
         $('fUnit').textContent = '₦' + money(x.price);
@@ -173,7 +247,7 @@ const LOGOS = {
         const q = qtyValue();
         $('fTotal').textContent = q !== null ? '₦' + money(Number(item.price) * q) : '-';
         qtyInput.classList.toggle('ok', q !== null);
-        qtyInput.classList.toggle('bad', !isProfile() && qtyInput.value !== '' && q === null);
+        qtyInput.classList.toggle('bad', !fixedQty() && qtyInput.value !== '' && q === null);
         const profOk = /^\d{10}$/.test(profileInput.value);
         profileInput.classList.toggle('ok', profOk && verifiedProfile === profileInput.value);
         const phoneOk = phoneInput.value === '' || /^(0\d{10}|234\d{10})$/.test(phoneInput.value);
@@ -191,7 +265,7 @@ const LOGOS = {
         showLoader();
         let result;
         try {
-            result = await post({ action: 'verify', uuid: uuid, profile_id: profileInput.value }, 30000);
+            result = await post(EDU_ENDPOINT, { action: 'verify', uuid: uuid, profile_id: profileInput.value }, 30000);
         } finally {
             hideLoader();
             busy = false;
@@ -275,18 +349,24 @@ const LOGOS = {
         showLoader();
         if (!attemptId) attemptId = newToken();
 
+        const payload = {
+            uuid: uuid,
+            exam_key: exam.key,
+            exam_id: String(item.exam_id),
+            quantity: q,
+            profile_code: isProfile() ? profileInput.value : '',
+            phone: phoneInput.value,
+            pin: pin.value(),
+            request_id: attemptId
+        };
+        if (source.key !== 'bilal') {
+            payload.provider = source.key;
+            payload.service = 'exam';
+        }
+
         let result;
         try {
-            result = await post({
-                uuid: uuid,
-                exam_key: exam.key,
-                exam_id: String(item.exam_id),
-                quantity: q,
-                profile_code: isProfile() ? profileInput.value : '',
-                phone: phoneInput.value,
-                pin: pin.value(),
-                request_id: attemptId
-            }, REQUEST_TIMEOUT_MS);
+            result = await post(source.endpoint, payload, REQUEST_TIMEOUT_MS);
         } finally {
             hideLoader();
             busy = false;
@@ -324,9 +404,11 @@ const LOGOS = {
             window.location.replace('register.html');
             return;
         }
+        renderSourceTabs();
         renderExams();
         try {
-            await Promise.all([loadProfile(), loadCatalog()]);
+            await Promise.all([loadProfile(), loadCatalog(), loadCatalog3()]);
+            renderSourceTabs();
         } finally {
             setTimeout(() => hideLoader(() => appContainer.classList.add('ready')), 1600);
         }
