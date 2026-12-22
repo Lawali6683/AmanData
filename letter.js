@@ -20,7 +20,7 @@ import { initLetterhead } from './letterhead.js?v=3';
     function show(id) {
         view = id;
         ['home', 'letter', 'idapp'].forEach((x) => { $('#' + x).hidden = x !== id; });
-        $('#fab').hidden = id !== 'idapp';
+        $('#fab').hidden = id === 'letter';
         window.scrollTo(0, 0);
     }
 
@@ -85,13 +85,13 @@ import { initLetterhead } from './letterhead.js?v=3';
             let row = null;
             if (editing) {
                 const r = await supabase.from(TABLE).update(v).eq('code', editing).select().single();
-                if (r.error) throw new Error('Could not update. Try again.');
+                if (r.error) throw new Error('Could not update: ' + r.error.message);
                 row = r.data;
             } else {
                 for (let i = 0; i < 4 && !row; i++) {
                     const r = await supabase.from(TABLE).insert(Object.assign({ code: genCode() }, v)).select().single();
                     if (!r.error) row = r.data;
-                    else if (r.error.code !== '23505') throw new Error('Could not save. Check your admin access.');
+                    else if (r.error.code !== '23505') throw new Error('Could not save: ' + r.error.message);
                 }
                 if (!row) throw new Error('Could not create a unique code. Try again.');
             }
@@ -210,7 +210,7 @@ import { initLetterhead } from './letterhead.js?v=3';
         $('#ov').hidden = false;
         $('#ovc').innerHTML = '<p style="padding:20px">Loading...</p>';
         const r = await supabase.from(TABLE).select('*').order('created_at', { ascending: false });
-        if (r.error) { $('#ovc').innerHTML = '<p style="padding:20px;color:#c62828">Could not load. Check your admin access.</p>'; return; }
+        if (r.error) { $('#ovc').innerHTML = '<p style="padding:20px;color:#c62828">Could not load: ' + escapeHtml(r.error.message) + '</p>'; return; }
         recs = r.data || [];
         if (!recs.length) { $('#ovc').innerHTML = '<p style="padding:20px">No IDs registered yet.</p>'; return; }
         $('#ovc').innerHTML = '<h3 style="margin:6px 0 14px">Registered IDs (' + recs.length + ')</h3>' + recs.map((x) =>
@@ -256,7 +256,7 @@ import { initLetterhead } from './letterhead.js?v=3';
         showLoader();
         const r = await supabase.from(TABLE).delete().eq('code', code);
         hideLoader();
-        if (r.error) return toast('Could not delete.', 'err');
+        if (r.error) return toast('Could not delete: ' + r.error.message, 'err');
         delete pdfCache[code];
         toast('Deleted.', 'ok');
         openRecs();
@@ -265,6 +265,7 @@ import { initLetterhead } from './letterhead.js?v=3';
     function bind() {
         on('#goLetter', 'click', (e) => { e.preventDefault(); show('letter'); });
         on('#goId', 'click', (e) => { e.preventDefault(); show('idapp'); });
+        on('#goRecs', 'click', (e) => { e.preventDefault(); show('idapp'); openRecs(); });
         on('#btnBack', 'click', () => { if (view === 'home') window.location.href = 'admin.html'; else show('home'); });
         on('#sv', 'click', save);
         on('#cn', 'click', resetForm);
