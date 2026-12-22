@@ -1,42 +1,98 @@
 import { json, rest, snippet, round2, parseList } from './walletcore.js';
-import { listMelePlans, listGsubzPlans, GSUBZ_SERVICES } from './providers.js';
+import { listMelePlans, listGsubzPlans, normalizeMeleNetwork, GSUBZ_SERVICES } from './providers.js';
 import { requireAdmin } from './vendops.js';
 
 const MAX_HIDE_RATIO = 0.6;
 
-const GROUPS = [
+const DATA_GROUPS = [
     { key: 'mtn_plan', label: 'MTN', net: 'MTN' },
     { key: 'itel_data', label: 'AIRTEL', net: 'AIRTEL' },
     { key: 'glo_data', label: 'GLO', net: 'GLO' },
     { key: '9mobile_data', label: '9MOBILE', net: '9MOBILE' }
 ];
 
+const CABLE_GROUPS = [
+    { key: 'DSTV', label: 'DSTV', service: 'dstv' },
+    { key: 'GOTV', label: 'GOTV', service: 'gotv' },
+    { key: 'STARTIME', label: 'STARTIMES', service: 'startimes' }
+];
+
+const EXAM_GROUPS = [
+    { key: 'wec_data', label: 'WAEC', service: 'waec' },
+    { key: 'neco_data', label: 'NECO', service: 'neco' },
+    { key: 'nabteb_data', label: 'NABTEB', service: 'nabteb' }
+];
+
+const GSUBZ_TYPES = { mtn_plan: 'Gifting', itel_data: 'Cooperate', glo_data: 'Cooperate', '9mobile_data': 'Gifting' };
+
+const meleType = (name) => {
+    const n = String(name || '').toUpperCase();
+    if (n.indexOf('CORPORATE') !== -1 || n.indexOf('COOP') !== -1) return 'Cooperate';
+    if (n.indexOf('SME') !== -1) return 'SME';
+    if (n.indexOf('GIFT') !== -1) return 'Gifting';
+    return '';
+};
+
+const splitName = (display) => {
+    const parts = String(display || '').split(' - ');
+    return { name: parts[0].trim(), day: parts.length > 1 ? parts.slice(1).join(' - ').trim() : '' };
+};
+
 const CONFIG = {
     mele: {
+        groups: DATA_GROUPS,
         table: 'plan2',
         raw: 'aipplan2',
         fetchGroup: async (g, get) => (await get('mele'))
-            .filter((p) => String(p.network || '').toUpperCase() === g.net)
+            .filter((p) => normalizeMeleNetwork(p.network) === g.net)
             .map((p) => ({
                 uid: String(p.plan_id),
                 name: p.plan_name || String(p.data_size || p.plan_id),
-                sub: [p.plan_type, p.validity].filter(Boolean).join(' • '),
+                sub: [p.plan_type || meleType(p.plan_name), p.validity].filter(Boolean).join(' • '),
                 cost: Number(p.price),
-                entry: { plan_id: String(p.plan_id), plan_name: p.plan_name || '', plan_type: p.plan_type || '', plan_day: p.validity || '' }
+                entry: { plan_id: String(p.plan_id), plan_name: p.plan_name || '', plan_type: p.plan_type || meleType(p.plan_name), plan_day: p.validity || '' }
             }))
     },
+    gsubz_exam: {
+        groups: EXAM_GROUPS,
+        table: 'exam3',
+        raw: 'aipexam3',
+        fetchGroup: async (g, get) => (await get('gsubz:' + g.service)).map((p) => ({
+            uid: String(p.value),
+            name: p.displayName,
+            sub: g.label,
+            cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
+            entry: { plan_id: String(p.value), exam_id: String(p.value), exam_name: p.displayName, mode: '', service_id: g.service }
+        }))
+    },
+    gsubz_cable: {
+        groups: CABLE_GROUPS,
+        table: 'cable3',
+        raw: 'aipcable3',
+        fetchGroup: async (g, get) => (await get('gsubz:' + g.service)).map((p) => ({
+            uid: String(p.value),
+            name: p.displayName,
+            sub: g.label,
+            cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
+            entry: { plan_id: String(p.value), plan_name: p.displayName, cable_name: g.key, service_id: g.service }
+        }))
+    },
     gsubz: {
+        groups: DATA_GROUPS,
         table: 'plan3',
         raw: 'aipplan3',
         fetchGroup: async (g, get) => {
             const service = GSUBZ_SERVICES[g.key];
-            return (await get('gsubz:' + service)).map((p) => ({
-                uid: String(p.value),
-                name: p.displayName,
-                sub: service,
-                cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
-                entry: { plan_id: String(p.value), plan_name: p.displayName, plan_type: service, plan_day: '', service_id: service }
-            }));
+            return (await get('gsubz:' + service)).map((p) => {
+                const parts = splitName(p.displayName);
+                return {
+                    uid: String(p.value),
+                    name: p.displayName,
+                    sub: service,
+                    cost: Number(p.api_price !== undefined && p.api_price !== '' ? p.api_price : p.price),
+                    entry: { plan_id: String(p.value), plan_name: parts.name, plan_type: GSUBZ_TYPES[g.key], plan_day: parts.day, service_id: service }
+                };
+            });
         }
     }
 };
@@ -66,7 +122,7 @@ async function saveRow(env, table, patch) {
 export async function onRequestPost(context) {
     const { request, env } = context;
     try {
-        if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ success: false, message: 'Server setup is incomplete.' }, 500);
+        if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ success: false, message: 'Server setup is incomplete.' }, 200);
         const denied = await requireAdmin(request, env);
         if (denied) return denied;
 
@@ -80,6 +136,7 @@ export async function onRequestPost(context) {
 
         const cfg = CONFIG[String(body.provider || '')];
         if (!cfg) return json({ success: false, message: 'Invalid request.' }, 400);
+        const GROUPS = cfg.groups;
 
         const memo = {};
         const get = (key) => {
@@ -103,7 +160,7 @@ export async function onRequestPost(context) {
             }
             let probe = null;
             try {
-                const list = body.provider === 'mele' ? await get('mele') : await get('gsubz:' + GSUBZ_SERVICES.mtn_plan);
+                const list = body.provider === 'mele' ? await get('mele') : await get('gsubz:' + (body.provider === 'gsubz_cable' ? 'dstv' : body.provider === 'gsubz_exam' ? 'waec' : GSUBZ_SERVICES.mtn_plan));
                 probe = { ok: true, count: list.length, sample: list[0] || null };
             } catch (err) {
                 probe = { ok: false, error: snippet(err && err.message) };
@@ -129,7 +186,7 @@ export async function onRequestPost(context) {
                 return null;
             })));
             if (results.every((r) => r === null)) {
-                return json({ success: false, message: 'Could not load plans from the provider. ' + errors.slice(0, 2).join(' | ') }, 502);
+                return json({ success: false, message: 'Could not load plans from the provider. ' + errors.slice(0, 2).join(' | ') }, 200);
             }
 
             let warning = errors.length ? 'Some groups failed. ' + errors.join(' | ') : '';
@@ -164,8 +221,19 @@ export async function onRequestPost(context) {
                     warning += ' ' + g.label + ': too many plans are missing at the provider, so nothing was hidden. Check the provider.';
                     return;
                 }
+                const fresh = {};
+                result.forEach((it) => { fresh[it.uid] = it.entry; });
                 mine.forEach((e) => {
                     const gone = !ids[String(e.plan_id)];
+                    if (!gone && fresh[String(e.plan_id)]) {
+                        const info = fresh[String(e.plan_id)];
+                        ['plan_name', 'plan_type', 'plan_day', 'service_id'].forEach((k) => {
+                            if (info[k] !== undefined && e[k] !== info[k]) {
+                                e[k] = info[k];
+                                dirty[g.key] = true;
+                            }
+                        });
+                    }
                     if (gone && e.hidden !== true) {
                         e.hidden = true;
                         dirty[g.key] = true;
@@ -254,8 +322,7 @@ export async function onRequestPost(context) {
 
         return json({ success: false, message: 'Invalid request.' }, 400);
     } catch (err) {
-        const status = err && err.status ? err.status : 500;
         const message = err instanceof AppError ? err.message : 'Something went wrong: ' + snippet(err && err.message);
-        return json({ success: false, message: message }, status);
+        return json({ success: false, message: message }, 200);
     }
 }
