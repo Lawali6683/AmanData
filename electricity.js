@@ -2,9 +2,12 @@ import { supabase } from './supabase.js';
 import { SESSION_KEY, sessionId, mountShell, showLoader, hideLoader, toast, pinBoxes, escapeHtml, money } from './ui.js';
 
 (function () {
-    const API_ENDPOINT = '/api/electricitypay';
     const CATALOG_ENDPOINT = '/api/catalog?type=electricity';
     const REQUEST_TIMEOUT_MS = 60000;
+    const PROVIDERS = [
+        { key: 'bilal', label: 'Plan 1', icon: 'fa-bolt', endpoint: '/api/electricitypay' },
+        { key: 'gsubz', label: 'Plan 3', icon: 'fa-cubes', endpoint: '/api/billpay' }
+    ];
 
     mountShell();
     showLoader();
@@ -18,16 +21,44 @@ import { SESSION_KEY, sessionId, mountShell, showLoader, hideLoader, toast, pinB
     const phoneInput = $('phone');
     const buyBtn = $('btnBuy');
     const pin = pinBoxes($('pinRow'));
+    const provTabs = resolveProvTabs();
 
     let uuid = null;
     let balance = 0;
     let discos = [];
     let discosError = '';
     let disco = null;
+    let provider = PROVIDERS[0];
     let meterType = 'prepaid';
     let attemptId = null;
     let busy = false;
     let lastToken = '';
+
+    function resolveProvTabs() {
+        let el = $('provTabs');
+        if (el) return el;
+        el = document.createElement('section');
+        el.className = 'filter-tabs';
+        el.id = 'provTabs';
+        discoList.parentNode.insertBefore(el, discoList);
+        return el;
+    }
+
+    function renderProvTabs() {
+        provTabs.innerHTML = '';
+        PROVIDERS.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tab-btn' + (p.key === provider.key ? ' active' : '');
+            btn.innerHTML = '<i class="fa-solid ' + p.icon + '"></i> ' + escapeHtml(p.label);
+            btn.addEventListener('click', () => {
+                provider = p;
+                attemptId = null;
+                renderProvTabs();
+            });
+            provTabs.appendChild(btn);
+        });
+    }
 
     function newToken() {
         const bytes = new Uint8Array(16);
@@ -232,18 +263,24 @@ import { SESSION_KEY, sessionId, mountShell, showLoader, hideLoader, toast, pinB
         showLoader();
         if (!attemptId) attemptId = newToken();
 
+        const payload = {
+            uuid: uuid,
+            disco: disco.plan_id,
+            meter_type: meterType,
+            meter: meterInput.value,
+            amount: amount,
+            phone: phoneInput.value,
+            pin: pin.value(),
+            request_id: attemptId
+        };
+        if (provider.key !== 'bilal') {
+            payload.provider = provider.key;
+            payload.service = 'electricity';
+        }
+
         let result;
         try {
-            result = await postJson(API_ENDPOINT, {
-                uuid: uuid,
-                disco: disco.plan_id,
-                meter_type: meterType,
-                meter: meterInput.value,
-                amount: amount,
-                phone: phoneInput.value,
-                pin: pin.value(),
-                request_id: attemptId
-            }, REQUEST_TIMEOUT_MS);
+            result = await postJson(provider.endpoint, payload, REQUEST_TIMEOUT_MS);
         } finally {
             hideLoader();
             busy = false;
@@ -283,6 +320,7 @@ import { SESSION_KEY, sessionId, mountShell, showLoader, hideLoader, toast, pinB
             return;
         }
         try {
+            renderProvTabs();
             await Promise.all([loadProfile(), loadDiscos()]);
             renderDiscos();
         } finally {
