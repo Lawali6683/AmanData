@@ -393,3 +393,4 @@ export const TABLES = {
     mele: { plans: 'plan2', raw: 'aipplan2' },
     gsubz: { plans: 'plan3', raw: 'aipplan3' }
 };
+
