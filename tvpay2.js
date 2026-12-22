@@ -16,17 +16,21 @@ const LOGOS = {
 };
 
 (function () {
-    const API_ENDPOINT = '/api/tv';
     const CATALOG_ENDPOINT = '/api/catalog?type=cable';
     const REQUEST_TIMEOUT_MS = 60000;
     const LOAD_TIMEOUT_MS = 12000;
     const OPEN_DELAY_MS = 1600;
     const OPEN_SAFETY_MS = 16000;
+    const SOURCES = [
+        { key: 'bilal', label: 'Plan 1', icon: 'fa-bolt', endpoint: '/api/tv' },
+        { key: 'gsubz', label: 'Plan 3', icon: 'fa-cubes', endpoint: '/api/billpay' }
+    ];
     const PROVIDERS = [
         { key: 'DSTV', name: 'DSTV', match: 'DSTV', logo: LOGOS.dstv },
         { key: 'GOTV', name: 'GOTV', match: 'GOTV', logo: LOGOS.gotv },
         { key: 'STARTIMES', name: 'STARTIMES', match: 'STARTIME', logo: LOGOS.startimes }
     ];
+    const GSUBZ_COLUMNS = ['DSTV', 'GOTV', 'STARTIME'];
 
     const $ = (id) => document.getElementById(id);
 
@@ -64,18 +68,57 @@ const LOGOS = {
     const phoneInput = $('phone');
     const buyBtn = $('btnBuy');
     const pin = guard(() => pinBoxes($('pinRow'))) || { valid: () => false, value: () => '', clear: () => {} };
+    const sourceTabs = resolveSourceTabs();
 
     if (iucInput) iucInput.maxLength = 11;
 
     let uuid = null;
     let balance = 0;
-    let plans = [];
+    let plans = { bilal: [], gsubz: [] };
     let loadFailed = false;
+    let source = SOURCES[0];
     let provider = null;
     let selected = null;
     let attemptId = null;
     let busy = false;
     let opened = false;
+
+    function resolveSourceTabs() {
+        let el = $('srcTabs');
+        if (el) return el;
+        el = document.createElement('section');
+        el.className = 'filter-tabs';
+        el.id = 'srcTabs';
+        if (provGrid && provGrid.parentNode) provGrid.parentNode.insertBefore(el, provGrid);
+        return el;
+    }
+
+    function availableSources() {
+        return SOURCES.filter((s) => s.key === 'bilal' || plans[s.key].length > 0);
+    }
+
+    function renderSourceTabs() {
+        sourceTabs.innerHTML = '';
+        const list = availableSources();
+        sourceTabs.hidden = list.length < 2;
+        list.forEach((s) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tab-btn' + (s.key === source.key ? ' active' : '');
+            btn.innerHTML = '<i class="fa-solid ' + s.icon + '"></i> ' + escapeHtml(s.label);
+            btn.addEventListener('click', () => {
+                source = s;
+                provider = null;
+                selected = null;
+                attemptId = null;
+                buyForm.classList.add('hidden');
+                renderSourceTabs();
+                renderProviders();
+                renderPlans();
+            });
+            sourceTabs.appendChild(btn);
+        });
+    }
 
     function openPage() {
         if (opened) return;
@@ -125,7 +168,7 @@ const LOGOS = {
     }
 
     function plansFor(p) {
-        return plans.filter((x) => String(x.cable_name || '').toUpperCase().indexOf(p.match) === 0 && Number(x.price) > 0)
+        return plans[source.key].filter((x) => String(x.cable_name || '').toUpperCase().indexOf(p.match) === 0 && Number(x.price) > 0)
             .sort((a, b) => Number(a.price) - Number(b.price));
     }
 
@@ -162,7 +205,7 @@ const LOGOS = {
         return Array.isArray(list) ? list : [];
     }
 
-    async function loadPlans() {
+    async function loadBilalPlans() {
         let list = [];
         let reached = false;
         try {
@@ -179,8 +222,41 @@ const LOGOS = {
                 list = [];
             }
         }
-        plans = list;
-        loadFailed = !reached;
+        plans.bilal = list;
+        return reached;
+    }
+
+    async function loadGsubzPlans() {
+        try {
+            const { data, error } = await withTimeout(
+                supabase.from('cable3').select('*').limit(1),
+                LOAD_TIMEOUT_MS
+            );
+            if (error) return;
+            const row = data && data[0] ? data[0] : null;
+            if (!row) return;
+            const out = [];
+            GSUBZ_COLUMNS.forEach((col) => {
+                let list = row[col];
+                if (typeof list === 'string') {
+                    try { list = JSON.parse(list); } catch (err) { list = []; }
+                }
+                if (!Array.isArray(list)) return;
+                list.forEach((p) => {
+                    if (p && p.hidden !== true && p.plan_id && Number(p.price) > 0) {
+                        out.push({ plan_id: String(p.plan_id), plan_name: p.plan_name, cable_name: col, price: Number(p.price) });
+                    }
+                });
+            });
+            plans.gsubz = out;
+        } catch (err) {
+            plans.gsubz = [];
+        }
+    }
+
+    async function loadPlans() {
+        const results = await Promise.all([loadBilalPlans(), loadGsubzPlans()]);
+        loadFailed = !results[0] && plans.gsubz.length === 0;
         if (loadFailed) toast('TV packages could not be loaded. Please check your connection.', 'err');
     }
 
@@ -214,7 +290,7 @@ const LOGOS = {
         if (!list.length) {
             if (loadFailed) {
                 renderEmpty('fa-triangle-exclamation', 'Packages not loaded', 'We could not load the TV packages. Please check your connection and refresh the page.');
-            } else if (!plans.length) {
+            } else if (!plans[source.key].length) {
                 renderEmpty('fa-box-open', 'No packages yet', 'No TV package is on sale right now. Please check again later.');
             } else {
                 renderEmpty('fa-circle-xmark', 'Not Available', 'Packages for this provider are not available right now. Please try again later.');
@@ -265,17 +341,24 @@ const LOGOS = {
         guard(() => showLoader());
         if (!attemptId) attemptId = newToken();
 
+        const payload = {
+            uuid: uuid,
+            provider: provider.key,
+            plan_id: String(selected.plan_id),
+            iuc: iucInput.value,
+            phone: phoneInput.value,
+            pin: pin.value(),
+            request_id: attemptId
+        };
+        if (source.key !== 'bilal') {
+            payload.provider = source.key;
+            payload.service = 'cable';
+            payload.cable = provider.key;
+        }
+
         let result;
         try {
-            result = await postJson(API_ENDPOINT, {
-                uuid: uuid,
-                provider: provider.key,
-                plan_id: String(selected.plan_id),
-                iuc: iucInput.value,
-                phone: phoneInput.value,
-                pin: pin.value(),
-                request_id: attemptId
-            }, REQUEST_TIMEOUT_MS);
+            result = await postJson(source.endpoint, payload, REQUEST_TIMEOUT_MS);
         } finally {
             guard(() => hideLoader());
             busy = false;
@@ -312,9 +395,11 @@ const LOGOS = {
             window.location.replace('register.html');
             return;
         }
+        renderSourceTabs();
         renderProviders();
         try {
             await Promise.allSettled([loadProfile(), loadPlans()]);
+            renderSourceTabs();
             renderPlans();
         } catch (err) {
             console.error(err);
