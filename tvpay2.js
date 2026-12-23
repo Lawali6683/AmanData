@@ -82,6 +82,7 @@ const LOGOS = {
     let attemptId = null;
     let busy = false;
     let opened = false;
+    let catalogHas3 = false;
 
     function resolveSourceTabs() {
         let el = $('srcTabs');
@@ -191,6 +192,14 @@ const LOGOS = {
     async function plansFromCatalog() {
         const data = await getJson(CATALOG_ENDPOINT, LOAD_TIMEOUT_MS);
         if (!data || !data.success || !data.cable) throw new Error('catalog');
+        if (data.cable3 !== undefined) {
+            catalogHas3 = true;
+            const out = [];
+            Object.keys(data.cable3 || {}).forEach((k) => {
+                (data.cable3[k] || []).forEach((p) => out.push({ plan_id: String(p.plan_id), plan_name: p.plan_name, cable_name: k, price: Number(p.price) }));
+            });
+            plans.gsubz = out;
+        }
         return [].concat.apply([], Object.keys(data.cable).map((k) => data.cable[k]));
     }
 
@@ -255,8 +264,9 @@ const LOGOS = {
     }
 
     async function loadPlans() {
-        const results = await Promise.all([loadBilalPlans(), loadGsubzPlans()]);
-        loadFailed = !results[0] && plans.gsubz.length === 0;
+        const reached = await loadBilalPlans();
+        if (!catalogHas3) await loadGsubzPlans();
+        loadFailed = !reached && plans.gsubz.length === 0;
         if (loadFailed) toast('TV packages could not be loaded. Please check your connection.', 'err');
     }
 
