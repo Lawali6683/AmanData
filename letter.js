@@ -2,7 +2,7 @@ import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
 import { initLetterhead } from './letterhead.js?v=4';
-import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=4';
+import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=5';
 
 (function () {
     mountShell();
@@ -143,7 +143,7 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
             card.addImage(await snap(host.querySelector('#back'), 3), 'JPEG', 0, 0, 86, 137);
             const ag = host.querySelector('#agr');
             const agr = new J({ unit: 'mm', format: 'a4' });
-            agr.addImage(await snap(ag, 2), 'JPEG', 0, 0, 210, Math.min(297, 210 * ag.offsetHeight / ag.offsetWidth));
+            agr.addImage(await snap(ag, 3), 'JPEG', 0, 0, 210, Math.min(297, 210 * ag.offsetHeight / ag.offsetWidth));
             pdfCache[code] = { card: card, agr: agr };
         } finally {
             host.remove();
@@ -158,6 +158,15 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
         try { await fn(); } catch (err) { toast('Could not complete: ' + (err.message || 'error'), 'err'); }
         hideLoader();
         busy = false;
+    }
+
+    function viewPdf(code, which) {
+        const win = window.open('', '_blank');
+        return withLoader(async () => {
+            const p = await pdfs(code);
+            const url = p[which].output('bloburl');
+            if (win) win.location.href = url; else window.location.href = url;
+        });
     }
 
     function dlPdf(code) {
@@ -278,6 +287,8 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
         on('#rPdf', 'click', () => dlPdf(cur));
         on('#rMail', 'click', () => mail(cur));
         on('#rShare', 'click', () => share(cur));
+        on('#rViewId', 'click', () => viewPdf(cur, 'card'));
+        on('#rViewAgr', 'click', () => viewPdf(cur, 'agr'));
         try { initLetterhead(); } catch (err) { toast('Letter form error: ' + (err && err.message), 'err'); }
         on('#phBtn', 'click', () => $('#ph').click());
         on('#pv', 'click', () => $('#ph').click());
