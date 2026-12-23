@@ -1,7 +1,8 @@
 import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
-import { initLetterhead } from './letterhead.js?v=3';
+import { initLetterhead } from './letterhead.js?v=4';
+import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=4';
 
 (function () {
     mountShell();
@@ -100,7 +101,7 @@ import { initLetterhead } from './letterhead.js?v=3';
             editing = '';
             $('#formc').hidden = true;
             $('#res').hidden = false;
-            $('#frm').src = '/id?code=' + cur + '&embed=1&t=' + Date.now();
+            await showId(row);
             toast('Saved successfully.', 'ok');
         } catch (err) {
             toast(err.message || 'Something went wrong.', 'err');
@@ -109,36 +110,44 @@ import { initLetterhead } from './letterhead.js?v=3';
         busy = false;
     }
 
-    function frame(code) {
-        return new Promise((resolve, reject) => {
-            const f = document.createElement('iframe');
-            f.src = '/id?code=' + code + '&embed=1&t=' + Date.now();
-            f.style.cssText = 'position:fixed;left:-3000px;top:0;width:900px;height:1600px;border:0';
-            f.onload = () => {
-                let n = 0;
-                const t = setInterval(() => {
-                    if (f.contentWindow.__ready) { clearInterval(t); resolve(f); }
-                    else if (++n > 100) { clearInterval(t); f.remove(); reject(new Error('Timeout')); }
-                }, 150);
-            };
-            document.body.appendChild(f);
-        });
+    async function getRow(code) {
+        const q = await supabase.from(TABLE).select('*').eq('code', code).single();
+        if (q.error || !q.data) throw new Error('Record not found.');
+        return q.data;
+    }
+
+    async function showId(row) {
+        injectIdStyles();
+        const ceo = await loadCeo(supabase);
+        const box = $('#idView');
+        box.innerHTML = idMarkup(row, ceo);
+        await idFinish(box, row);
+        fitView(box);
     }
 
     async function pdfs(code) {
         if (pdfCache[code]) return pdfCache[code];
-        const f = await frame(code);
-        const d = f.contentDocument;
-        const J = window.jspdf.jsPDF;
-        const card = new J({ unit: 'mm', format: [86, 137] });
-        card.addImage(await snap(d.querySelector('#front'), 3), 'JPEG', 0, 0, 86, 137);
-        card.addPage([86, 137]);
-        card.addImage(await snap(d.querySelector('#back'), 3), 'JPEG', 0, 0, 86, 137);
-        const ag = d.querySelector('#agr');
-        const agr = new J({ unit: 'mm', format: 'a4' });
-        agr.addImage(await snap(ag, 2), 'JPEG', 0, 0, 210, Math.min(297, 210 * ag.offsetHeight / ag.offsetWidth));
-        f.remove();
-        pdfCache[code] = { card: card, agr: agr };
+        injectIdStyles();
+        const row = await getRow(code);
+        const ceo = await loadCeo(supabase);
+        const host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-4000px;top:0;width:900px';
+        host.innerHTML = idMarkup(row, ceo);
+        document.body.appendChild(host);
+        try {
+            await idFinish(host, row);
+            const J = window.jspdf.jsPDF;
+            const card = new J({ unit: 'mm', format: [86, 137] });
+            card.addImage(await snap(host.querySelector('#front'), 3), 'JPEG', 0, 0, 86, 137);
+            card.addPage([86, 137]);
+            card.addImage(await snap(host.querySelector('#back'), 3), 'JPEG', 0, 0, 86, 137);
+            const ag = host.querySelector('#agr');
+            const agr = new J({ unit: 'mm', format: 'a4' });
+            agr.addImage(await snap(ag, 2), 'JPEG', 0, 0, 210, Math.min(297, 210 * ag.offsetHeight / ag.offsetWidth));
+            pdfCache[code] = { card: card, agr: agr };
+        } finally {
+            host.remove();
+        }
         return pdfCache[code];
     }
 
@@ -180,11 +189,7 @@ import { initLetterhead } from './letterhead.js?v=3';
 
     function mail(code) {
         return withLoader(async () => {
-            let r = recs.find((x) => x.code === code);
-            if (!r) {
-                const q = await supabase.from(TABLE).select('*').eq('code', code).single();
-                r = q.data;
-            }
+            const r = await getRow(code);
             if (!r || !r.email) throw new Error('Worker email not found.');
             const sub = 'Your AmanData Worker ID and Agreement';
             const body = 'Dear ' + r.full_name + ',\n\nWelcome to AmanData. Attached are your worker ID card and your agreement (PDF).\n\nVerify your ID: ' + location.origin + '/id?code=' + r.code + '\n\nAmanData - Clean Data. Pure Insight.\nwww.amandata.com.ng | 0706 073 9494';
@@ -224,7 +229,7 @@ import { initLetterhead } from './letterhead.js?v=3';
         closeOv();
         $('#formc').hidden = true;
         $('#res').hidden = false;
-        $('#frm').src = '/id?code=' + code + '&embed=1&t=' + Date.now();
+        withLoader(async () => { await showId(await getRow(code)); });
         window.scrollTo(0, 0);
     }
 
