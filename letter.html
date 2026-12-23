@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="uix.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 [hidden]{display:none!important}
@@ -35,7 +36,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .asset .sw input{width:auto}
 .ib{width:42px;height:42px;border-radius:12px;border:1.5px solid #0a3fbf;background:#0a3fbf;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
 .ib.o{background:transparent;color:inherit}
-#frm{width:100%;height:78vh;border:0;border-radius:12px;background:#fff}
+#idView{width:100%}
 #ov{position:fixed;inset:0;background:rgba(3,22,66,.7);z-index:5000;display:flex;align-items:center;justify-content:center;padding:14px}
 #ov .bx{background:#eaf1fb;color:#0b1b3a;border-radius:18px;width:100%;max-width:700px;max-height:92vh;overflow:auto;padding:16px}
 .x{position:sticky;top:0;float:right;border:0;background:#c62828;color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;z-index:2}
@@ -174,7 +175,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <button class="sb o" id="rShare"><i class="fa-solid fa-share-nodes"></i> Share</button>
 <button class="sb r" id="rNew"><i class="fa-solid fa-id-card"></i> Register new ID</button>
 </div>
-<iframe id="frm"></iframe>
+<div id="idView"></div>
 </div>
 </section>
 </div>
@@ -183,6 +184,6 @@ html,body{max-width:100%;overflow-x:hidden}
 <button id="fab" hidden><i class="fa-solid fa-list"></i> Registered IDs</button>
 <div id="ov" hidden><div class="bx"><button class="x" id="ovx">&#10006;</button><div id="ovc"></div></div></div>
 
-<script type="module" src="letter.js?v=3"></script>
+<script type="module" src="letter.js?v=4"></script>
 </body>
 </html>
