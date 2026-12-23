@@ -115,7 +115,11 @@ async function saveRow(env, table, patch) {
     if (rows && rows[0]) {
         await sb(env, table + '?id=eq.' + encodeURIComponent(rows[0].id), { method: 'PATCH', body: JSON.stringify(patch) });
     } else {
-        await sb(env, table, { method: 'POST', body: JSON.stringify(Object.assign({ id: 'main' }, patch)) });
+        try {
+            await sb(env, table, { method: 'POST', body: JSON.stringify(Object.assign({ id: 'main' }, patch)) });
+        } catch (err) {
+            await sb(env, table, { method: 'POST', body: JSON.stringify(patch) });
+        }
     }
 }
 
