@@ -8,66 +8,7 @@
 <link rel="stylesheet" href="uix.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-body.embed{background:#fff}
-#idpage{display:flex;flex-direction:column;align-items:center;gap:20px;padding:16px}
-.banner{width:100%;max-width:794px;padding:14px 18px;border-radius:12px;font-weight:700;text-align:center;color:#fff}
-.ok{background:linear-gradient(90deg,#0a3fbf,#00a6e8)}.bad{background:#c62828}
-.row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
-.card{width:320px;height:510px;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 14px 34px rgba(3,22,66,.35);font-family:Segoe UI,Roboto,Arial,sans-serif}
-.card small{display:block;font-size:8px;letter-spacing:2px;font-weight:700;opacity:.75}
-.f{background:linear-gradient(165deg,#020f33 0%,#0a2f8f 58%,#0b78e0 100%);color:#fff}
-.f .gl{position:absolute;left:0;top:0;width:320px;height:510px}
-.f .tp{position:absolute;left:22px;right:22px;top:22px;display:flex;justify-content:space-between;align-items:center}
-.f .lgo{height:38px;max-width:190px;object-fit:contain}
-.chip{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#eaf3ff,#8fb8ff);position:relative;box-shadow:0 0 12px rgba(0,212,255,.55)}
-.chip i{position:absolute;left:0;right:0;height:1px;background:rgba(3,22,66,.45)}
-.chip i:nth-child(1){top:9px}.chip i:nth-child(2){top:15px}.chip i:nth-child(3){top:21px}
-.pf{position:absolute;left:76px;top:86px;width:168px;height:188px;border-radius:30px;padding:4px;background:linear-gradient(135deg,#00d4ff,#ffffff 45%,#0a3fbf);box-shadow:0 0 28px rgba(0,212,255,.55)}
-.pfi{width:100%;height:100%;border-radius:26px;overflow:hidden;background:#cfe0ff}
-.pfi img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.cb{position:absolute;width:20px;height:20px;border:3px solid #00d4ff}
-.c1{left:-9px;top:-9px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
-.c2{right:-9px;top:-9px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
-.c3{left:-9px;bottom:-9px;border-right:0;border-top:0;border-radius:0 0 0 12px}
-.c4{right:-9px;bottom:-9px;border-left:0;border-top:0;border-radius:0 0 12px 0}
-.seal{position:absolute;left:206px;top:238px;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#ff6ec7,#7873f5 30%,#4adede 55%,#aef359 80%,#ffd36e);border:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#031642;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.seal b{font-size:22px;line-height:1}.seal small{font-size:6.5px;font-weight:800;letter-spacing:1px;opacity:1}
-.f .nm{position:absolute;left:14px;right:14px;top:300px;text-align:center;font-size:21px;line-height:1.1;font-weight:800;text-transform:uppercase;letter-spacing:.5px;max-height:48px;overflow:hidden}
-.f .ps{position:absolute;left:30px;right:30px;top:346px;text-align:center;background:linear-gradient(90deg,#00b8f0,#0a3fbf);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,184,240,.4)}
-.f .cd{position:absolute;left:22px;right:22px;top:386px;height:50px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);text-align:center;padding-top:7px}
-.f .cd b{display:block;font:700 19px 'Courier New',monospace;letter-spacing:3px;color:#7fe9ff;margin-top:2px}
-.f .vd{position:absolute;left:22px;right:22px;top:446px;display:flex;justify-content:space-between;text-align:center}
-.f .vd b{font-size:11px;font-weight:700}.f .vd .on{color:#5dff9d}.f .vd .off{color:#ff7a7a}
-.f .mc{position:absolute;left:0;right:0;bottom:0;height:24px;background:#020a22;font-size:7.5px;line-height:24px;font-weight:700;letter-spacing:2px;text-align:center;color:#6fd8ff;overflow:hidden;white-space:nowrap}
-.b{background:#f4f8ff;color:#0b1b3a}
-.b .th{position:absolute;left:0;right:0;top:0;height:64px;background:linear-gradient(100deg,#020f33,#0a3fbf);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
-.b .th img{height:34px}.b .th span{font-size:8px;font-weight:700;letter-spacing:2px;color:#7fe9ff;text-align:right;line-height:1.5}
-.b .tt{position:absolute;left:22px;right:22px;top:76px}
-.b h3{font-size:11px;font-weight:800;letter-spacing:2.5px;color:#0a3fbf;margin-bottom:6px}
-.b ol{font-size:9.4px;line-height:1.45;color:#33415f;margin-left:14px}.b li{margin-bottom:3px}
-.b .bc{position:absolute;left:22px;right:22px;top:272px;height:44px}.b .bc svg{display:block;width:100%;height:100%}
-.b .bt{position:absolute;left:0;right:0;top:319px;text-align:center;font:700 11px 'Courier New',monospace;letter-spacing:3px}
-.b .ln{position:absolute;left:22px;right:22px;top:342px;height:2px;background:linear-gradient(90deg,#00d4ff,#0a3fbf)}
-.b .qrb{position:absolute;left:22px;top:354px;width:104px;text-align:center;font-size:8px;font-weight:700;color:#0a3fbf}
-.qr{display:flex;justify-content:center;margin-bottom:4px}.qr img,.qr canvas{width:92px!important;height:92px!important}
-.b .sgb{position:absolute;right:22px;top:354px;width:150px;text-align:center;font-size:9.5px;line-height:1.4}
-.b .sw{position:relative;height:60px;display:flex;justify-content:center;align-items:center}
-.b .sw img{height:52px;object-fit:contain}.b .sw .stp{position:absolute;right:-4px;top:6px;height:54px;opacity:.85}
-.b .sl{height:1.5px;background:#0b1b3a;margin:2px 0 4px}
-.b .ft{position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(100deg,#020f33,#0a3fbf);color:#fff;font-size:8.4px;line-height:1.55;font-weight:600;text-align:center;padding-top:6px}
-.agrwrap{max-width:100%;overflow-x:auto}
-#agr{width:794px;min-height:1123px;background:#fff;color:#1c2a48;padding:56px 64px;position:relative;box-shadow:0 12px 30px rgba(10,63,191,.15);overflow:hidden;font-family:Segoe UI,Roboto,Arial,sans-serif}
-#agr:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,#0a3fbf,#00d4ff)}
-#agr .h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0a3fbf;padding-bottom:14px;margin-top:6px}
-#agr .h img{height:54px;background:#031642;padding:8px 14px;border-radius:10px}#agr .h div{text-align:right;font-size:12px;color:#33415f;line-height:1.6}
-#agr h1{text-align:center;font-size:22px;letter-spacing:3px;color:#0a3fbf;margin:26px 0 4px}
-#agr .sub{text-align:center;font-size:12px;color:#5b6b8c;margin-bottom:20px}
-#agr .pt{background:#f2f7ff;border-left:4px solid #0a3fbf;padding:12px 16px;font-size:13px;line-height:1.8;margin-bottom:16px}
-#agr ol{font-size:13px;line-height:1.75;margin-left:20px}#agr li{margin-bottom:7px}
-#agr .sig{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}
-#agr .sig>div{width:44%;text-align:center}#agr .sig .l{height:78px;display:flex;align-items:flex-end;justify-content:center;gap:8px;border-bottom:1.5px solid #0b1b3a}
-#agr .sig img{max-height:74px;max-width:130px;object-fit:contain}
-#agr .ft{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#031642,#0a3fbf);color:#fff;text-align:center;font-size:11px;padding:12px}
+#idpage{padding:16px;display:flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -76,51 +17,17 @@ body.embed{background:#fff}
 </div>
 <script type="module">
 import { supabase } from './client.js';
-import { mountShell, showLoader, hideLoader, reveal, escapeHtml } from './uix.js';
+import { mountShell, showLoader, hideLoader, reveal } from './uix.js';
+import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=4';
 
-const A = { logo: 'https://i.imgur.com/uJFl6m8.png', stamp: 'https://i.imgur.com/L3zmCG6.png', sig: 'https://i.imgur.com/Nr2DIEi.png' };
-const q = new URLSearchParams(location.search);
-const embed = Boolean(q.get('embed'));
-const code = (q.get('code') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+mountShell();
+showLoader();
+
 const page = document.getElementById('idpage');
-const fmtDate = (s) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const waitImages = (el) => Promise.all(Array.from(el.querySelectorAll('img')).map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })));
-
-const C39 = { '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn', '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw', '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn', F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn', K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn', P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn', U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn', Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '*': 'nwnnwnwnn' };
-function barcode(text) {
-    const s = '*' + text + '*';
-    let x = 0;
-    let r = '';
-    for (const ch of s) {
-        const p = C39[ch];
-        if (!p) continue;
-        for (let i = 0; i < 9; i++) {
-            const wd = p[i] === 'w' ? 5 : 2;
-            if (i % 2 === 0) r += '<rect x="' + x + '" y="0" width="' + wd + '" height="40" fill="#031642"/>';
-            x += wd;
-        }
-        x += 2;
-    }
-    return '<svg viewBox="0 0 ' + x + ' 40" preserveAspectRatio="none">' + r + '</svg>';
-}
-function rings(cx, cy, n, step, color, op) {
-    let r = '';
-    for (let i = 1; i <= n; i++) r += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (i * step) + '" fill="none" stroke="' + color + '" stroke-opacity="' + op + '"/>';
-    return r;
-}
-function frontBg() {
-    let dots = '';
-    for (let i = 0; i < 6; i++) dots += '<rect x="' + (232 + (i % 3) * 14) + '" y="' + (52 + Math.floor(i / 3) * 14) + '" width="7" height="7" fill="#00d4ff" fill-opacity="' + (0.25 + i * 0.1) + '"/>';
-    return '<svg class="gl" viewBox="0 0 320 510"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-        rings(320, 0, 26, 14, '#ffffff', 0.08) + rings(0, 510, 16, 18, '#00d4ff', 0.12) +
-        '<polygon points="150,0 250,0 60,510 0,510" fill="url(#bm)"/>' + dots + '</svg>';
-}
-const fmtShort = (s) => new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const addYears = (s, n) => { const d = new Date(s); d.setFullYear(d.getFullYear() + n); return d; };
+const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
 
 async function run() {
-    if (embed) document.body.classList.add('embed');
-    else { mountShell(); showLoader(); }
+    injectIdStyles();
     let w = null;
     if (code) {
         try {
@@ -129,60 +36,24 @@ async function run() {
         } catch (err) { w = null; }
     }
     if (!w) {
-        page.innerHTML = '<div class="banner bad">INVALID ID: this worker ID does not exist in AmanData records.</div>';
-        hideLoader();
-        const wrapBad = document.getElementById('appContainer');
-        if (embed) wrapBad.style.cssText += ';opacity:1;visibility:visible;transform:none;display:block';
-        else reveal(wrapBad, 1200);
-        window.__ready = true;
-        return;
+        page.innerHTML = '<div class="idv"><div class="banner bad">INVALID ID: this worker ID does not exist in AmanData records.</div></div>';
+    } else {
+        const cfg = await loadCeo(supabase);
+        const active = w.status === 'active';
+        const banner = '<div class="banner ' + (active ? 'ok' : 'bad') + '">' + (active ? 'VERIFIED: This is a genuine AmanData worker ID' : 'This ID is no longer active') + '</div>';
+        page.innerHTML = idMarkup(w, cfg, banner);
+        await idFinish(page, w);
+        fitView(page);
     }
-    const e = escapeHtml;
-    const active = w.status === 'active';
-    const url = location.origin + '/id?code=' + w.code;
-    page.innerHTML =
-        (embed ? '' : '<div class="banner ' + (active ? 'ok' : 'bad') + '">' + (active ? 'VERIFIED: This is a genuine AmanData worker ID' : 'This ID is no longer active') + '</div>') +
-        '<div class="row">' +
-        '<div class="card f" id="front">' + frontBg() +
-        '<div class="tp"><img class="lgo" src="' + A.logo + '" crossorigin="anonymous"><div class="chip"><i></i><i></i><i></i></div></div>' +
-        '<div class="pf"><span class="cb c1"></span><span class="cb c2"></span><span class="cb c3"></span><span class="cb c4"></span><div class="pfi"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div></div>' +
-        '<div class="seal"><b>A</b><small>VERIFIED</small></div>' +
-        '<h2 class="nm">' + e(w.full_name) + '</h2><div class="ps">' + e(w.position) + '</div>' +
-        '<div class="cd"><small>WORKER ID NO.</small><b>' + e(w.code) + '</b></div>' +
-        '<div class="vd"><div><small>ISSUED</small><b>' + fmtShort(w.created_at) + '</b></div><div><small>VALID UNTIL</small><b>' + fmtShort(addYears(w.created_at, 2)) + '</b></div><div><small>STATUS</small><b class="' + (active ? 'on' : 'off') + '">' + (active ? 'ACTIVE' : 'INACTIVE') + '</b></div></div>' +
-        '<div class="mc">AMANDATA &bull; CLEAN DATA. PURE INSIGHT. &bull; CAC RC 9713385 &bull; VERIFIED WORKER</div></div>' +
-        '<div class="card b" id="back"><div class="th"><img src="' + A.logo + '" crossorigin="anonymous"><span>OFFICIAL<br>WORKER ID</span></div>' +
-        '<div class="tt"><h3>TERMS &amp; NOTICE</h3><ol><li>This card is the property of AmanData and must be returned on request.</li><li>It identifies the holder as an authorised AmanData worker.</li><li>It is not transferable and must be carried on official duties.</li><li>It gives the holder no authority beyond the assigned role.</li><li>Report loss immediately to AmanData.</li><li>Verify this worker by scanning the QR code below.</li></ol></div>' +
-        '<div class="bc">' + barcode(w.code) + '</div><div class="bt">' + e(w.code) + '</div><div class="ln"></div>' +
-        '<div class="qrb"><div class="qr" id="qr"></div>Scan to verify</div>' +
-        '<div class="sgb"><div class="sw"><img src="' + A.sig + '" crossorigin="anonymous"><img class="stp" src="' + A.stamp + '" crossorigin="anonymous"></div><div class="sl"></div><b>Gazali Samaila</b><br>CEO, AmanData</div>' +
-        '<div class="ft">amandataapp@gmail.com &bull; 0706 073 9494 &bull; www.amandata.com.ng<br>No 11 in front of 100 Housing Estate, Gusau, Zamfara State &bull; CAC RC 9713385</div></div>' +
-        '</div>' +
-        
-'<div class="agrwrap"><div id="agr"><div class="h"><img src="' + A.logo + '" crossorigin="anonymous"><div><b>CAC RC 9713385</b><br>www.amandata.com.ng<br>0706 073 9494</div></div>' +
-        '<h1>WORKER AGREEMENT</h1><div class="sub">Ref: ' + e(w.code) + '</div>' +
-        '<div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div>' +
-        '<ol><li>This agreement takes effect from the date stated above and remains valid until terminated in writing by either party.</li>' +
-        '<li>The Worker shall carry out assigned duties with honesty, diligence and professionalism, and follow all lawful instructions of the Company.</li>' +
-        '<li>The Worker shall keep confidential all customer data, transactions, passwords, systems and business information of AmanData, during and after the engagement.</li>' +
-        '<li>The Worker shall not handle, divert, alter or misuse any customer funds, data bundles, airtime, tokens or records, and shall not take part in any fraud.</li>' +
-        '<li>The ID card issued remains the property of AmanData, is not transferable, and must be returned on request or at the end of the engagement.</li>' +
-        '<li>The Worker shall use the Company name, logo and ID only for official work.</li>' +
-        '<li>Breach of this agreement may lead to immediate termination and legal action under the laws of the Federal Republic of Nigeria.</li>' +
-        '<li>The terms of remuneration and working hours are as communicated in writing by the Company.</li></ol>' +
-        '<div class="sig"><div><div class="l"><img src="' + e(w.photo_url) + '" crossorigin="anonymous" style="border-radius:6px"></div><b>' + e(w.full_name) + '</b><br>Worker &bull; ' + e(w.position) + '</div>' +
-        '<div><div class="l"><img src="' + A.sig + '" crossorigin="anonymous"><img src="' + A.stamp + '" crossorigin="anonymous"></div><b>Gazali Samaila</b><br>CEO, AmanData</div></div>' +
-        '<div class="ft">AmanData &bull; Clean Data. Pure Insight. &bull; amandataapp@gmail.com &bull; CAC RC 9713385</div></div></div>';
-    new QRCode(document.getElementById('qr'), { text: url, width: 184, height: 184, colorDark: '#031642', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-    await waitImages(page);
     hideLoader();
-    const wrap = document.getElementById('appContainer');
-    if (embed) { wrap.style.cssText += ';opacity:1;visibility:visible;transform:none;filter:none;display:block;min-height:0;background:transparent'; document.documentElement.style.background = '#fff'; }
-    else reveal(wrap, 1200);
-    window.__ready = true;
+    reveal(document.getElementById('appContainer'), 1200);
 }
 
-run();
+run().catch(() => {
+    page.innerHTML = '<div class="idv"><div class="banner bad">Could not load this ID. Check your connection.</div></div>';
+    hideLoader();
+    reveal(document.getElementById('appContainer'), 1200);
+});
 </script>
 </body>
 </html>
