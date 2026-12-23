@@ -158,6 +158,17 @@ export async function onRequestPost(context) {
                     tables[name] = 'unreachable: ' + snippet(err && err.message);
                 }
             }
+            const saved = {};
+            try {
+                const res = await rest(env, cfg.table + '?select=*&limit=1');
+                const row = res.ok && Array.isArray(res.data) && res.data[0] ? res.data[0] : {};
+                GROUPS.forEach((g) => {
+                    const list = parseList(row[g.key]);
+                    saved[g.key] = { total: list.length, on_sale: list.filter((e) => e && e.hidden !== true && Number(e.price) > 0).length };
+                });
+            } catch (err) {
+                saved.error = snippet(err && err.message);
+            }
             let probe = null;
             try {
                 const list = body.provider === 'mele' ? await get('mele') : await get('gsubz:' + (body.provider === 'gsubz_cable' ? 'dstv' : body.provider === 'gsubz_exam' ? 'waec' : GSUBZ_SERVICES.mtn_plan));
@@ -175,6 +186,7 @@ export async function onRequestPost(context) {
                     LOCK_KV: Boolean(env.LOCK_KV)
                 },
                 tables: tables,
+                saved: saved,
                 provider: probe
             });
         }
