@@ -1,4 +1,6 @@
 import { toast, showLoader, hideLoader } from './uix.js';
+import { supabase } from './client.js';
+import { loadCeo, saveCeo, DEFAULT_CEO } from './idcard.js?v=4';
 
 const B = {
     name: 'AmanData', short: 'AmanData', prefix: 'AMD',
@@ -6,8 +8,8 @@ const B = {
     site: 'https://amandata.com.ng', web: 'www.amandata.com.ng', email: 'amandataapp@gmail.com',
     address: 'No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria.',
     phone: '0706 073 9494', store: 'Google Play Store & App Store: AmanData',
-    logo: 'https://i.imgur.com/uJFl6m8.png', sign: 'https://i.imgur.com/cdkQRvJ.png', stamp: 'https://i.imgur.com/L3zmCG6.png',
-    signer: 'Cormd Haruna Lawali', title: 'IDT CEO & Founder, AmanData',
+    logo: 'https://i.imgur.com/uJFl6m8.png', sign: 'https://i.imgur.com/Nr2DIEi.png', stamp: 'https://i.imgur.com/L3zmCG6.png',
+    signer: 'Gazali Samaila', title: 'CEO, AmanData',
     top: 184, bottom: 150, foot: 130
 };
 
@@ -32,6 +34,8 @@ const ICONS = {
     app: 'M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z'
 };
 
+let CEO = Object.assign({}, DEFAULT_CEO);
+let saveTimer = null;
 const S = { sign: { url: '', on: true, custom: false }, stamp: { url: '', on: true, custom: false }, refEdited: false, blob: null, name: 'letter.pdf' };
 const $ = (id) => document.getElementById(id);
 const esc = (v) => { const d = document.createElement('div'); d.textContent = String(v == null ? '' : v); return d.innerHTML; };
@@ -98,21 +102,50 @@ async function uploadToImgur(base64) {
     return String(data.data.link).replace('http://', 'https://');
 }
 
+function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+        const clean = (u) => (u && u.indexOf('data:') === 0 ? '' : u);
+        const cfg = {
+            signer: $('signer').value.trim() || DEFAULT_CEO.signer,
+            title: $('signerTitle').value.trim() || DEFAULT_CEO.title,
+            signUrl: clean(S.sign.url) || DEFAULT_CEO.signUrl,
+            stampUrl: clean(S.stamp.url) || DEFAULT_CEO.stampUrl,
+            signOn: S.sign.on,
+            stampOn: S.stamp.on
+        };
+        const ok = await saveCeo(supabase, cfg);
+        if (ok) { CEO = cfg; toast('Saved. Used on every letter, ID and agreement until you change it.', 'ok'); }
+        else toast('Could not save the default. Run supabase.sql again in Supabase.', 'err');
+    }, 700);
+}
+
+function applySaved(c) {
+    CEO = c;
+    $('signer').value = c.signer;
+    $('signerTitle').value = c.title;
+    S.sign = { url: c.signUrl === DEFAULT_CEO.signUrl ? '' : c.signUrl, on: c.signOn !== false, custom: c.signUrl !== DEFAULT_CEO.signUrl };
+    S.stamp = { url: c.stampUrl === DEFAULT_CEO.stampUrl ? '' : c.stampUrl, on: c.stampOn !== false, custom: c.stampUrl !== DEFAULT_CEO.stampUrl };
+    document.querySelectorAll('#lhForm .asset').forEach((r) => { r.querySelector('.sw input').checked = S[r.dataset.kind].on; });
+    paintAssets();
+}
+
 function bindAssets() {
     document.querySelectorAll('#lhForm .asset').forEach((row) => {
         const k = row.dataset.kind;
         const file = row.querySelector('input[type=file]');
         const link = row.querySelector('input[type=text]');
         row.querySelector('[data-up]').addEventListener('click', () => file.click());
-        row.querySelector('[data-reset]').addEventListener('click', () => { S[k] = { url: '', on: S[k].on, custom: false }; paintAssets(); });
-        row.querySelector('.sw input').addEventListener('change', (e) => { S[k].on = e.target.checked; });
+        row.querySelector('[data-reset]').addEventListener('click', () => { S[k] = { url: '', on: S[k].on, custom: false }; paintAssets(); persist(); });
+        row.querySelector('.sw input').addEventListener('change', (e) => { S[k].on = e.target.checked; persist(); });
         link.addEventListener('change', () => {
             const v = link.value.trim();
-            if (!v) { S[k].url = ''; S[k].custom = false; paintAssets(); return; }
+            if (!v) { S[k].url = ''; S[k].custom = false; paintAssets(); persist(); return; }
             if (!/^https:\/\//i.test(v)) { toast('The link must start with https://', 'err'); paintAssets(); return; }
             S[k].url = v;
             S[k].custom = true;
             paintAssets();
+            persist();
         });
         file.addEventListener('change', async () => {
             const f = file.files[0];
@@ -133,6 +166,7 @@ function bindAssets() {
             }
             btn.innerHTML = '<i class="fa-solid fa-camera"></i>';
             paintAssets();
+            persist();
         });
     });
 }
@@ -330,7 +364,7 @@ async function generate() {
         recipients: recipients, rTitle: $('rTitle').value.trim(), rAddr: $('rAddr').value.trim(),
         subject: $('subject').value.trim(), body: body, ref: $('lref').value.trim() || makeRef(),
         maxPages: parseInt($('maxPages').value, 10) || 3, used: [], date: today(),
-        signer: $('signer').value.trim() || B.signer, signerTitle: $('signerTitle').value.trim() || B.title
+        signer: $('signer').value.trim() || CEO.signer, signerTitle: $('signerTitle').value.trim() || CEO.title
     };
     $('genBtn').disabled = true;
     showLoader();
@@ -377,8 +411,8 @@ async function share() {
 function newLetter() {
     ['rcpt', 'rTitle', 'rAddr', 'subject', 'lbody'].forEach((id) => { $(id).value = ''; });
     $('tpl').value = 'blank';
-    $('signer').value = B.signer;
-    $('signerTitle').value = B.title;
+    $('signer').value = CEO.signer;
+    $('signerTitle').value = CEO.title;
     S.refEdited = false;
     $('lref').value = makeRef();
     $('ldate').value = today() + ' (automatic)';
@@ -393,8 +427,8 @@ function newLetter() {
 
 export function initLetterhead() {
     TPL.forEach((t) => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.label; $('tpl').appendChild(o); });
-    $('signer').value = B.signer;
-    $('signerTitle').value = B.title;
+    $('signer').value = CEO.signer;
+    $('signerTitle').value = CEO.title;
     $('lref').value = makeRef();
     $('ldate').value = today() + ' (automatic)';
     $('tpl').addEventListener('change', function () {
@@ -416,7 +450,10 @@ export function initLetterhead() {
     });
     $('editBtn').addEventListener('click', () => { $('lhResult').hidden = true; $('lhForm').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('newBtn').addEventListener('click', newLetter);
+    $('signer').addEventListener('change', persist);
+    $('signerTitle').addEventListener('change', persist);
     bindAssets();
     paintAssets();
     countWords();
+    loadCeo(supabase).then(applySaved);
 }
