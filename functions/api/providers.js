@@ -310,9 +310,16 @@ export async function listGsubzPlans(env, service) {
     });
     const text = await res.text();
     const data = parseJson(text);
-    const list = data && Array.isArray(data.plans) ? data.plans : null;
-    if (!res.ok || !list) throw new Error('Gsubz plans ' + res.status + ': ' + snippet(text));
-    return list;
+    const raw = data && Array.isArray(data.plans) ? data.plans : data && Array.isArray(data.list) ? data.list : null;
+    if (!res.ok || !raw) throw new Error('Gsubz plans ' + res.status + ': ' + snippet(text));
+    return raw
+        .filter((p) => p && p.value !== undefined && p.value !== null)
+        .map((p) => ({
+            displayName: String(p.displayName || p.display_name || p.name || p.value),
+            value: String(p.value),
+            price: p.price,
+            api_price: p.api_price
+        }));
 }
 
 async function bilalCost(env, netKey, planId) {
