@@ -82,7 +82,25 @@ const CSS = `.idv{display:flex;flex-direction:column;align-items:center;gap:20px
 .idv #agr .sig>div{width:44%;text-align:center}
 .idv #agr .sig .l{height:78px;display:flex;align-items:flex-end;justify-content:center;gap:8px;border-bottom:1.5px solid #0b1b3a}
 .idv #agr .sig img{max-height:74px;max-width:130px;object-fit:contain}
-.idv #agr .ft{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#031642,#0a3fbf);color:#fff;text-align:center;font-size:11px;padding:12px}`;
+.idv #agr .ft{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#031642,#0a3fbf);color:#fff;text-align:center;font-size:11px;padding:12px}
+.idv .f .nm{top:288px;font-size:22px}
+.idv .f .ps{top:338px;font-size:17px;font-weight:800;padding:9px 10px;letter-spacing:2px;line-height:1.15;max-height:44px;overflow:hidden;white-space:nowrap;box-shadow:0 4px 16px rgba(0,184,240,.55)}
+.idv .f .cd{top:392px}
+.idv .f .vd{top:452px}
+.idv #agr .h div{font-size:13px}
+.idv #agr h1{font-size:27px;margin:28px 0 4px}
+.idv #agr .sub{font-size:13px;margin-bottom:20px}
+.idv #agr .prow{display:flex;gap:18px;align-items:flex-start;margin-bottom:18px}
+.idv #agr .prow .pt{flex:1;font-size:15px;line-height:1.7;margin-bottom:0}
+.idv #agr .phb{width:116px;height:140px;border:2.5px solid #0a3fbf;border-radius:10px;overflow:hidden;background:#eef3ff;flex:none}
+.idv #agr .phb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.idv #agr ol{font-size:14.5px;line-height:1.65}
+.idv #agr li{margin-bottom:9px}
+.idv #agr .sig{font-size:14px;margin-top:36px}
+.idv #agr .sig .l{height:84px}
+.idv #agr .sig small{display:block;margin-top:2px;font-size:11px;color:#5b6b8c}
+.idv #agr .ft{font-size:12px;padding:14px}
+`;
 
 export function injectIdStyles() {
     if (document.getElementById('idcard-css')) return;
@@ -150,13 +168,15 @@ const addYears = (s, n) => { const d = new Date(s); d.setFullYear(d.getFullYear(
 export function idMarkup(w, cfg, banner) {
     const e = escapeHtml;
     const active = w.status === 'active';
+    const L = String(w.position || '').length;
+    const pz = L <= 14 ? 17 : (L <= 19 ? 15 : (L <= 25 ? 13 : 11));
     return '<div class="idv">' + (banner || '') +
         '<div class="row">' +
         '<div class="card f" id="front">' + frontBg() +
         '<div class="tp"><img class="lgo" src="' + A.logo + '" crossorigin="anonymous"><div class="chip"><i></i><i></i><i></i></div></div>' +
         '<div class="pf"><span class="cb c1"></span><span class="cb c2"></span><span class="cb c3"></span><span class="cb c4"></span><div class="pfi"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div></div>' +
         '<div class="seal"><b>A</b><small>VERIFIED</small></div>' +
-        '<h2 class="nm">' + e(w.full_name) + '</h2><div class="ps">' + e(w.position) + '</div>' +
+        '<h2 class="nm">' + e(w.full_name) + '</h2><div class="ps" style="font-size:' + pz + 'px">' + e(w.position) + '</div>' +
         '<div class="cd"><small>WORKER ID NO.</small><b>' + e(w.code) + '</b></div>' +
         '<div class="vd"><div><small>ISSUED</small><b>' + fmtShort(w.created_at) + '</b></div><div><small>VALID UNTIL</small><b>' + fmtShort(addYears(w.created_at, 2)) + '</b></div><div><small>STATUS</small><b class="' + (active ? 'on' : 'off') + '">' + (active ? 'ACTIVE' : 'INACTIVE') + '</b></div></div>' +
         '<div class="mc">AMANDATA &bull; CLEAN DATA. PURE INSIGHT. &bull; CAC RC 9713385 &bull; VERIFIED WORKER</div></div>' +
@@ -170,7 +190,7 @@ export function idMarkup(w, cfg, banner) {
         
 '<div class="agrwrap"><div id="agr"><div class="h"><img src="' + A.logo + '" crossorigin="anonymous"><div><b>CAC RC 9713385</b><br>www.amandata.com.ng<br>0706 073 9494</div></div>' +
         '<h1>WORKER AGREEMENT</h1><div class="sub">Ref: ' + e(w.code) + '</div>' +
-        '<div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div>' +
+        '<div class="prow"><div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div><div class="phb"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div></div>' +
         '<ol><li>This agreement takes effect from the date stated above and remains valid until terminated in writing by either party.</li>' +
         '<li>The Worker shall carry out assigned duties with honesty, diligence and professionalism, and follow all lawful instructions of the Company.</li>' +
         '<li>The Worker shall keep confidential all customer data, transactions, passwords, systems and business information of AmanData, during and after the engagement.</li>' +
@@ -179,7 +199,7 @@ export function idMarkup(w, cfg, banner) {
         '<li>The Worker shall use the Company name, logo and ID only for official work.</li>' +
         '<li>Breach of this agreement may lead to immediate termination and legal action under the laws of the Federal Republic of Nigeria.</li>' +
         '<li>The terms of remuneration and working hours are as communicated in writing by the Company.</li></ol>' +
-        '<div class="sig"><div><div class="l"><img src="' + e(w.photo_url) + '" crossorigin="anonymous" style="border-radius:6px"></div><b>' + e(w.full_name) + '</b><br>Worker &bull; ' + e(w.position) + '</div>' +
+        '<div class="sig"><div><div class="l"></div><b>' + e(w.full_name) + '</b><br>Worker &bull; ' + e(w.position) + '<br><small>Signature &amp; date</small></div>' +
         '<div><div class="l"><img src="' + e(cfg.signUrl) + '" crossorigin="anonymous"><img src="' + e(cfg.stampUrl) + '" crossorigin="anonymous"></div><b>' + e(cfg.signer) + '</b><br>' + e(cfg.title) + '</div></div>' +
         '<div class="ft">AmanData &bull; Clean Data. Pure Insight. &bull; amandataapp@gmail.com &bull; CAC RC 9713385</div></div></div>' + '</div>';
 }
@@ -196,6 +216,6 @@ export async function idFinish(root, w) {
 export function fitView(root) {
     const ag = root.querySelector('#agr');
     if (!ag) return;
-    const z = Math.min(1, (root.clientWidth - 8) / 794);
+    const z = Math.max(0.62, Math.min(1, (root.clientWidth - 8) / 794));
     ag.style.zoom = z < 1 ? String(z) : '';
 }
