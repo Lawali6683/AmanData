@@ -289,7 +289,9 @@ const LOGOS = {
     }
 
     async function fetchSources() {
-        const [catalog, extras, tables] = await Promise.all([loadCatalog(), loadExtras(), loadPlanTables()]);
+        const [catalog, extras] = await Promise.all([loadCatalog(), loadExtras()]);
+        const fromCatalog = Boolean(catalog && catalog.plan2 !== undefined);
+        const tables = fromCatalog ? null : await loadPlanTables();
         const built = { easy: {}, simple: {}, plan2: {}, plan3: {} };
         if (catalog) {
             built.easy = Object.assign({}, catalog.easy || {});
@@ -298,10 +300,10 @@ const LOGOS = {
                 Object.keys(built.easy).forEach((k) => { if (!catalog.online[SIM_NETWORKS[k]]) delete built.easy[k]; });
             }
         }
-        built.plan2 = tables.plans.plan2;
-        built.plan3 = tables.plans.plan3;
+        built.plan2 = fromCatalog ? catalog.plan2 || {} : tables.plans.plan2;
+        built.plan3 = fromCatalog ? catalog.plan3 || {} : tables.plans.plan3;
         extras.forEach((t) => { built[t.key] = t.plans; });
-        return { sources: built, extras: extras, failed: !catalog && extras.length === 0 && !tables.reached };
+        return { sources: built, extras: extras, failed: !catalog && extras.length === 0 && !(tables && tables.reached) };
     }
 
     function applyFresh(result) {
