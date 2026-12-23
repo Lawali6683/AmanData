@@ -1,6 +1,7 @@
 const PROVIDER = 'https://bilalsadasub.com';
 const DATA_COLUMNS = ['mtn_plan', 'itel_data', 'glo_data', '9mobile_data'];
 const EXAM_COLUMNS = ['wec_data', 'neco_data', 'nabteb_data', 'jamb_data'];
+const CABLE3_COLUMNS = ['DSTV', 'GOTV', 'STARTIME'];
 const AIRTIME_NETWORKS = [
     { item_id: 'mtn', name: 'MTN' },
     { item_id: 'airtel', name: 'AIRTEL' },
@@ -71,6 +72,18 @@ function usablePlans(list) {
     });
 }
 
+const planShape = (p) => ({ plan_id: String(p.plan_id), plan_name: p.plan_name, plan_type: p.plan_type || '', plan_day: p.plan_day || '', price: Number(p.price) });
+
+function planMap(row) {
+    const out = {};
+    if (!row) return out;
+    DATA_COLUMNS.forEach((c) => {
+        const list = usablePlans(asList(row[c])).map(planShape);
+        if (list.length) out[c] = list;
+    });
+    return out;
+}
+
 async function pricingMap(env, service) {
     const map = {};
     try {
@@ -105,19 +118,10 @@ export async function onRequest({ request, env }) {
     try {
         if (type === 'data') {
             const row = await firstRow(env, 'buydata');
-            const simple = {};
-            DATA_COLUMNS.forEach((c) => {
-                const list = usablePlans(asList(row[c])).map((p) => ({ plan_id: String(p.plan_id), plan_name: p.plan_name, plan_type: p.plan_type || '', plan_day: p.plan_day || '', price: Number(p.price) }));
-                if (list.length) simple[c] = list;
-            });
-            const easyRow = await bestEffort(env, 'myapi');
-            const easy = {};
-            if (easyRow) {
-                DATA_COLUMNS.forEach((c) => {
-                    const list = usablePlans(asList(easyRow[c])).map((p) => ({ plan_id: String(p.plan_id), plan_name: p.plan_name, plan_type: p.plan_type || '', plan_day: p.plan_day || '', price: Number(p.price) }));
-                    if (list.length) easy[c] = list;
-                });
-            }
+            const simple = planMap(row);
+            const easy = planMap(await bestEffort(env, 'myapi'));
+            const plan2 = planMap(await bestEffort(env, 'plan2'));
+            const plan3 = planMap(await bestEffort(env, 'plan3'));
             let online = null;
             try {
                 const res = await rest(env, 'sim_status?select=network,online');
@@ -134,6 +138,8 @@ export async function onRequest({ request, env }) {
                 success: true,
                 simple: simple,
                 easy: easy,
+                plan2: plan2,
+                plan3: plan3,
                 online: online,
                 meta: { table: 'buydata', row_found: Object.keys(row).length > 0, columns: Object.keys(row), priced_plans: columnCounts }
             });
@@ -146,11 +152,22 @@ export async function onRequest({ request, env }) {
                 const list = priced(asList(row[c])).map((x) => ({ exam_id: String(x.exam_id), exam_name: x.exam_name, mode: x.mode || '', price: Number(x.price) }));
                 if (list.length) exams[c] = list;
             });
+            const exam3 = {};
+            const row3 = await bestEffort(env, 'exam3');
+            if (row3) {
+                EXAM_COLUMNS.forEach((c) => {
+                    const list = priced(asList(row3[c]))
+                        .filter((x) => x.exam_id)
+                        .map((x) => ({ exam_id: String(x.exam_id), exam_name: x.exam_name || '', mode: '', price: Number(x.price) }));
+                    if (list.length) exam3[c] = list;
+                });
+            }
             const examCounts = {};
             EXAM_COLUMNS.forEach((col) => { examCounts[col] = exams[col] ? exams[col].length : 0; });
             return json({
                 success: true,
                 exams: exams,
+                exam3: exam3,
                 meta: { table: 'exampins', row_found: Object.keys(row).length > 0, columns: Object.keys(row), priced_items: examCounts }
             });
         }
@@ -164,7 +181,17 @@ export async function onRequest({ request, env }) {
                 if (!cable[k]) cable[k] = [];
                 cable[k].push({ plan_id: String(p.plan_id), plan_name: p.plan_name, cable_name: k, price: Number(p.price) });
             });
-            return json({ success: true, cable: cable });
+            const cable3 = {};
+            const row3 = await bestEffort(env, 'cable3');
+            if (row3) {
+                CABLE3_COLUMNS.forEach((k) => {
+                    const list = priced(asList(row3[k]))
+                        .filter((p) => p.plan_id && p.plan_name)
+                        .map((p) => ({ plan_id: String(p.plan_id), plan_name: p.plan_name, cable_name: k, price: Number(p.price) }));
+                    if (list.length) cable3[k] = list;
+                });
+            }
+            return json({ success: true, cable: cable, cable3: cable3 });
         }
 
         if (type === 'airtime') {
@@ -180,7 +207,7 @@ export async function onRequest({ request, env }) {
             let data = null;
             try { data = await res.json(); } catch (err) { data = null; }
             if (!data || !Array.isArray(data.data)) {
-                return json({ success: false, message: 'Electricity companies could not be loaded (' + res.status + '). Please try again later.' }, 502);
+                return json({ success: false, message: 'Electricity companies could not be loaded (' + res.status + '). Please try again later.' });
             }
             const map = await pricingMap(env, 'electricity');
             const discos = data.data.map((d) => withRule({ item_id: String(d.plan_id), plan_id: String(d.plan_id), disco_name: String(d.disco_name || ''), logo: d.logo ? String(d.logo) : '' }, map));
