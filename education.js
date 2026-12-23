@@ -49,6 +49,7 @@ const LOGOS = {
     let balance = 0;
     let catalog = {};
     let catalog3 = {};
+    let catalog3FromCatalog = false;
     let source = SOURCES[0];
     let exam = null;
     let item = null;
@@ -148,6 +149,10 @@ const LOGOS = {
             const data = await res.json();
             if (!data || !data.success || !data.exams) throw new Error('catalog');
             catalog = data.exams;
+            if (data.exam3 !== undefined) {
+                catalog3 = data.exam3 || {};
+                catalog3FromCatalog = true;
+            }
         } catch (err) {
             catalog = {};
             toast('Exam prices could not be loaded. Please check your connection.', 'err');
@@ -407,7 +412,8 @@ const LOGOS = {
         renderSourceTabs();
         renderExams();
         try {
-            await Promise.all([loadProfile(), loadCatalog(), loadCatalog3()]);
+            await Promise.all([loadProfile(), loadCatalog()]);
+            if (!catalog3FromCatalog) await loadCatalog3();
             renderSourceTabs();
         } finally {
             setTimeout(() => hideLoader(() => appContainer.classList.add('ready')), 1600);
