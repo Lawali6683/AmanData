@@ -101,6 +101,17 @@ const CSS = `.idv{display:flex;flex-direction:column;align-items:center;gap:20px
 .idv #agr .sig .l{height:84px}
 .idv #agr .sig small{display:block;margin-top:2px;font-size:11px;color:#5b6b8c}
 .idv #agr .ft{font-size:12px;padding:14px}
+
+.idv #agr{padding:0 64px}
+.idv #agr:before{display:none}
+.idv #agr .ah{display:flex;align-items:center;gap:20px;margin:0 -64px;padding:0 48px;height:176px;background:linear-gradient(100deg,#031642,#0a3fbf 75%,#00b8f0);border-bottom:6px solid #00d4ff;color:#fff}
+.idv #agr .ah .alg{height:72px;max-width:250px;object-fit:contain;flex:none}
+.idv #agr .ai{flex:1;min-width:0;font-size:13px;line-height:1.65;text-align:left}
+.idv #agr .ai b{display:block;font-size:21px;letter-spacing:2.5px;margin-bottom:3px}
+.idv #agr .aph{flex:none;width:118px;height:146px;border:4px solid #fff;border-radius:6px;overflow:hidden;background:#dce8ff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.idv #agr .aph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.idv #agr h1{margin-top:26px}
+.idv #agr .pt{margin-bottom:18px}
 `;
 
 export function injectIdStyles() {
@@ -189,9 +200,9 @@ export function idMarkup(w, cfg, banner) {
         '<div class="ft">amandataapp@gmail.com &bull; 0706 073 9494 &bull; www.amandata.com.ng<br>No 11 in front of 100 Housing Estate, Gusau, Zamfara State &bull; CAC RC 9713385</div></div>' +
         '</div>' +
         
-'<div class="agrwrap"><div id="agr"><div class="h"><img src="' + A.logo + '" crossorigin="anonymous"><div><b>CAC RC 9713385</b><br>www.amandata.com.ng<br>0706 073 9494</div></div>' +
+'<div class="agrwrap"><div id="agr"><div class="ah"><img class="alg" src="' + A.logo + '" crossorigin="anonymous"><div class="ai"><b>AMANDATA</b>CAC RC 9713385<br>amandataapp@gmail.com<br>www.amandata.com.ng<br>0706 073 9494</div><div class="aph"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div></div>' +
         '<h1>WORKER AGREEMENT</h1><div class="sub">Ref: ' + e(w.code) + '</div>' +
-        '<div class="prow"><div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div><div class="phb"><img src="' + e(w.photo_url) + '" crossorigin="anonymous"></div></div>' +
+        '<div class="pt">This agreement is made on <b>' + fmtDate(w.created_at) + '</b> between <b>AmanData</b> (CAC RC 9713385), No 11 in front of 100 Housing Estate, Gusau, Zamfara State, Nigeria ("the Company"), and <b>' + e(w.full_name) + '</b> ("the Worker"), engaged as <b>' + e(w.position) + '</b>.</div>' +
         '<ol><li>This agreement takes effect from the date stated above and remains valid until terminated in writing by either party.</li>' +
         '<li>The Worker shall carry out assigned duties with honesty, diligence and professionalism, and follow all lawful instructions of the Company.</li>' +
         '<li>The Worker shall keep confidential all customer data, transactions, passwords, systems and business information of AmanData, during and after the engagement.</li>' +
