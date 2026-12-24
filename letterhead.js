@@ -1,6 +1,7 @@
 import { toast, showLoader, hideLoader } from './uix.js';
 import { supabase } from './client.js';
-import { loadCeo, saveCeo, DEFAULT_CEO } from './idcard.js?v=6';
+let loadCeo, saveCeo;
+let DEFAULT_CEO = {};
 
 const B = {
     name: 'AmanData', short: 'AmanData', prefix: 'AMD',
@@ -34,7 +35,7 @@ const ICONS = {
     app: 'M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z'
 };
 
-let CEO = Object.assign({}, DEFAULT_CEO);
+let CEO = {};
 let saveTimer = null;
 const S = { sign: { url: '', on: true, custom: false }, stamp: { url: '', on: true, custom: false }, refEdited: false, blob: null, name: 'letter.pdf' };
 const $ = (id) => document.getElementById(id);
@@ -425,7 +426,12 @@ function newLetter() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-export function initLetterhead() {
+export async function initLetterhead() {
+    const m = await import('./idcard.js?t=' + Date.now());
+    loadCeo = m.loadCeo;
+    saveCeo = m.saveCeo;
+    DEFAULT_CEO = m.DEFAULT_CEO;
+    CEO = Object.assign({}, DEFAULT_CEO);
     TPL.forEach((t) => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.label; $('tpl').appendChild(o); });
     $('signer').value = CEO.signer;
     $('signerTitle').value = CEO.title;
