@@ -1,6 +1,6 @@
 import { toast, showLoader, hideLoader } from './uix.js';
 import { supabase } from './client.js';
-import { loadCeo, saveCeo, DEFAULT_CEO } from './idcard.js?v=5';
+import { loadCeo, saveCeo, DEFAULT_CEO } from './idcard.js?v=6';
 
 const B = {
     name: 'AmanData', short: 'AmanData', prefix: 'AMD',
