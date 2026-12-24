@@ -18,7 +18,7 @@
 <script type="module">
 import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal } from './uix.js';
-import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=6';
+let injectIdStyles, idMarkup, idFinish, fitView, loadCeo;
 
 mountShell();
 showLoader();
@@ -27,6 +27,7 @@ const page = document.getElementById('idpage');
 const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
 
 async function run() {
+    ({ injectIdStyles, idMarkup, idFinish, fitView, loadCeo } = await import('./idcard.js?t=' + Date.now()));
     injectIdStyles();
     let w = null;
     if (code) {
