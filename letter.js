@@ -2,7 +2,7 @@ import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
 import { initLetterhead } from './letterhead.js?v=4';
-import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=5';
+import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=6';
 
 (function () {
     mountShell();
