@@ -9,6 +9,7 @@ export const DEFAULT_CEO = {
     stampOn: true
 };
 
+const FOUNDER = { name: 'Cormd Haruna Lawali', title: 'IDT CEO, Founder AmanData', signUrl: 'https://i.imgur.com/rk8LSnd.png' };
 const A = { logo: 'https://i.imgur.com/uJFl6m8.png' };
 const CSS = `.idv{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
 .idv .banner{width:100%;max-width:794px;padding:14px 18px;border-radius:12px;font-weight:700;text-align:center;color:#fff}
@@ -184,7 +185,7 @@ export function idMarkup(w, cfg, banner) {
         '<div class="tt"><h3>TERMS &amp; NOTICE</h3><ol><li>This card is the property of AmanData and must be returned on request.</li><li>It identifies the holder as an authorised AmanData worker.</li><li>It is not transferable and must be carried on official duties.</li><li>It gives the holder no authority beyond the assigned role.</li><li>Report loss immediately to AmanData.</li><li>Verify this worker by scanning the QR code below.</li></ol></div>' +
         '<div class="bc">' + barcode(w.code) + '</div><div class="bt">' + e(w.code) + '</div><div class="ln"></div>' +
         '<div class="qrb"><div class="qr" id="qr"></div>Scan to verify</div>' +
-        '<div class="sgb"><div class="sw"><img src="' + e(cfg.signUrl) + '" crossorigin="anonymous"><img class="stp" src="' + e(cfg.stampUrl) + '" crossorigin="anonymous"></div><div class="sl"></div><b>' + e(cfg.signer) + '</b><br>' + e(cfg.title) + '</div>' +
+        '<div class="sgb"><div class="sw"><img src="' + FOUNDER.signUrl + '" crossorigin="anonymous"><img class="stp" src="' + e(cfg.stampUrl) + '" crossorigin="anonymous"></div><div class="sl"></div><b>' + FOUNDER.name + '</b><br>' + FOUNDER.title + '</div>' +
         '<div class="ft">amandataapp@gmail.com &bull; 0706 073 9494 &bull; www.amandata.com.ng<br>No 11 in front of 100 Housing Estate, Gusau, Zamfara State &bull; CAC RC 9713385</div></div>' +
         '</div>' +
         
