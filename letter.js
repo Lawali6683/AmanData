@@ -1,8 +1,7 @@
 import { supabase } from './client.js';
 import { mountShell, showLoader, hideLoader, reveal, toast, escapeHtml, confirmDialog } from './uix.js';
 import { requireSession } from './auth.js';
-import { initLetterhead } from './letterhead.js?v=4';
-import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.js?v=6';
+let Idc = null;
 
 (function () {
     mountShell();
@@ -117,25 +116,25 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
     }
 
     async function showId(row) {
-        injectIdStyles();
-        const ceo = await loadCeo(supabase);
+        Idc.injectIdStyles();
+        const ceo = await Idc.loadCeo(supabase);
         const box = $('#idView');
-        box.innerHTML = idMarkup(row, ceo);
-        await idFinish(box, row);
-        fitView(box);
+        box.innerHTML = Idc.idMarkup(row, ceo);
+        await Idc.idFinish(box, row);
+        Idc.fitView(box);
     }
 
     async function pdfs(code) {
         if (pdfCache[code]) return pdfCache[code];
-        injectIdStyles();
+        Idc.injectIdStyles();
         const row = await getRow(code);
-        const ceo = await loadCeo(supabase);
+        const ceo = await Idc.loadCeo(supabase);
         const host = document.createElement('div');
         host.style.cssText = 'position:fixed;left:-4000px;top:0;width:900px';
-        host.innerHTML = idMarkup(row, ceo);
+        host.innerHTML = Idc.idMarkup(row, ceo);
         document.body.appendChild(host);
         try {
-            await idFinish(host, row);
+            await Idc.idFinish(host, row);
             const J = window.jspdf.jsPDF;
             const card = new J({ unit: 'mm', format: [86, 137] });
             card.addImage(await snap(host.querySelector('#front'), 3), 'JPEG', 0, 0, 86, 137);
@@ -289,7 +288,7 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
         on('#rShare', 'click', () => share(cur));
         on('#rViewId', 'click', () => viewPdf(cur, 'card'));
         on('#rViewAgr', 'click', () => viewPdf(cur, 'agr'));
-        try { initLetterhead(); } catch (err) { toast('Letter form error: ' + (err && err.message), 'err'); }
+        import('./letterhead.js?t=' + Date.now()).then((m) => m.initLetterhead()).catch((err) => toast('Letter form error: ' + (err && err.message), 'err'));
         on('#phBtn', 'click', () => $('#ph').click());
         on('#pv', 'click', () => $('#ph').click());
         on('#fab', 'click', openRecs);
@@ -317,6 +316,7 @@ import { injectIdStyles, idMarkup, idFinish, fitView, loadCeo } from './idcard.j
         try {
             const session = await requireSession({ anyUser: true });
             if (!session) return;
+            Idc = await import('./idcard.js?t=' + Date.now());
             show('home');
             bind();
         } catch (err) {
