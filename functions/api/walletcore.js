@@ -7,7 +7,7 @@ const LOW_FUNDS = /insufficient|not enough|low balance|low fund|fund your|balanc
 const MAX_PIN_ATTEMPTS = 5;
 const PIN_LOCK_SECONDS = 600;
 const REFERRAL_PERCENT = 1;
-const DEFAULT_OWNER_PERCENT = 40;
+const OWNER_PERCENT = 50;
 const OWNER_EMAIL = 'harunalawali5522@gmail.com';
 const DB_TIMEOUT = 15000;
 const POLL_WAITS = [2000, 4000, 6000];
@@ -243,7 +243,7 @@ async function bookkeeping(env, info) {
             p_profit: info.profit,
             p_owner_email: OWNER_EMAIL,
             p_referral_percent: REFERRAL_PERCENT,
-            p_owner_percent: info.ownerPercent || DEFAULT_OWNER_PERCENT
+            p_owner_percent: OWNER_PERCENT
         });
         if (!res.ok) {
             lastError = 'share_profit ' + res.status + ' ' + snippet(rpcMessage(res));
@@ -332,8 +332,7 @@ export async function completeSuccess(context, reference, details, from) {
         cost: known ? round2(rawCost) : 0,
         price: price,
         profit: known ? round2(price - rawCost) : 0,
-        unknown: !known,
-        ownerPercent: provider.ownerPercent
+        unknown: !known
     };
 
     await patchRow(env, reference, { status: 'success', message: snippet(d.message || ''), cost: info.cost, cost_known: known });
@@ -399,12 +398,12 @@ export async function processPurchase(context, input) {
     let debited = false;
 
     try {
-        if (await pinLocked(env, uuid)) return fail(MSG.locked, 429);
+        if (!input.trusted && await pinLocked(env, uuid)) return fail(MSG.locked, 429);
 
         const ud = await getProfile(env, uuid);
         if (!ud) return fail(MSG.missing, 404);
 
-        const wrongPin = await guardPin(env, uuid, input.pin, ud);
+        const wrongPin = input.trusted ? null : await guardPin(env, uuid, input.pin, ud);
         if (wrongPin) return wrongPin;
 
         const previous = findTx(ud, reference);
