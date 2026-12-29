@@ -364,7 +364,7 @@ export async function liveCost(env, providerName, netKey, planId, serviceId) {
 export const PROVIDERS = {
     bilal: {
         label: 'Plan 1 · Bilal',
-        ownerPercent: 40,
+        ownerPercent: 50,
         canLookup: false,
         supports: ['data'],
         ready: (env) => Boolean(env.BILAL_API_KEY),
