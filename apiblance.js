@@ -13,3 +13,4 @@ import { requireSession } from './auth.js';
         if (await requireSession()) reveal(document.getElementById('appContainer'), 600);
     })();
 })();
+
