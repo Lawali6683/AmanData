@@ -1,4 +1,4 @@
-import { dataCatalog } from './dataplans.js';
+import { dataCatalog, planDays } from './dataplans.js';
 import { tierPrices } from './pricing.js';
 
 const NETWORKS = [
@@ -21,13 +21,12 @@ const reply = (body, status, cache) =>
 function describe(plan, id) {
     const name = String(plan.plan_name || '').trim();
     const size = name.match(/\d+(\.\d+)?\s?(MB|GB|TB)/i);
-    const days = name.match(/\d+\s?(day|week|month)s?/i);
     const kind = name.match(/\b(SME2|SME|CORPORATE|GIFTING|CG|AWOOF|DATA SHARE)\b/i);
     return {
         plan_id: id,
         name: name,
         size: size ? size[0].replace(/\s/g, '').toUpperCase() : name,
-        validity: String(plan.validity || plan.duration || (days ? days[0] : '')),
+        validity: planDays(plan),
         type: String(plan.plan_type || plan.type || (kind ? kind[0] : '')).toUpperCase()
     };
 }
