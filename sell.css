@@ -26,6 +26,7 @@ body.shop .dash{grid-template-columns:minmax(0,1fr)}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .plan{display:grid;gap:6px;text-align:left;padding:14px 12px;border-radius:18px;border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
 .plan b{font-size:13.5px;overflow-wrap:anywhere}
+.plan small{color:var(--text);font-size:13px;font-weight:700}
 .plan span{font:800 17px var(--head);color:var(--a)}
 .plan.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--card))}
 .none{grid-column:1/-1;text-align:center;color:var(--muted);padding:14px}
