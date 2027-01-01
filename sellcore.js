@@ -61,7 +61,7 @@ export function tiles(box, list, pick) {
 
 export function cards(box, list, pick) {
     box.innerHTML = list.length
-        ? list.map((p) => '<button type="button" class="plan" data-id="' + AD.esc(p.id) + '"><b>' + AD.esc(p.name) + '</b><span>' + money(p.price) + '</span></button>').join('')
+        ? list.map((p) => '<button type="button" class="plan" data-id="' + AD.esc(p.id) + '"><b>' + AD.esc(p.name) + '</b>' + (p.days ? '<small><i class="fa-regular fa-clock"></i> ' + AD.esc(p.days) + '</small>' : '') + '<span>' + money(p.price) + '</span></button>').join('')
         : '<p class="none">Nothing available right now.</p>';
     box.onclick = (event) => {
         const button = event.target.closest('[data-id]');
