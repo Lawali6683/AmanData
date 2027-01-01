@@ -26,7 +26,7 @@
         el.innerHTML =
             '<div class="net-head"><div class="net-logo"><img src="' + AD.logos[LOGO[net.key]] + '" alt="' + AD.esc(net.name) + '"></div>' +
             '<h3>' + AD.esc(net.name) + ' Data Plans</h3><small>Today\'s prices · ' + AD.esc(date) + '</small></div>' +
-            '<div class="net-tools"></div><div class="row row-head"><span>PLAN</span><span>DAYS</span><span>CUST.</span><span>RESEL.</span><span>API</span></div>' +
+            '<div class="net-tools"></div><div class="row row-head"><span>PLAN</span><span>DAYS</span><span>CUSTOMER</span><span>RESELLER</span><span>API</span></div>' +
             '<div class="body"></div><button type="button" class="more"></button>';
         var tools = el.querySelector('.net-tools');
         var body = el.querySelector('.body');
