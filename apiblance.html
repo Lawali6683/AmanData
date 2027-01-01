@@ -3,14 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>API balance - AmanData</title>
+<title>API wallet - AmanData</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="uix.css">
 </head>
 <body>
-<div class="frame-page" id="appContainer">
-<header class="frame-head"><button type="button" class="btn-back" id="btnBack" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><img src="https://i.imgur.com/bNK9ccG.png" class="page-logo" alt="AmanData"><button type="button" class="btn-back" id="btnRefresh" aria-label="Reload"><i class="fa-solid fa-rotate"></i></button></header>
-<iframe class="frame" id="frame" title="Provider dashboard" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-write"></iframe>
+<div class="app-container" id="appContainer">
+<header><button type="button" class="btn-back" id="btnBack" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><img src="https://i.imgur.com/bNK9ccG.png" class="page-logo" alt="AmanData"><span class="header-spacer"></span></header>
+<section class="form-card">
+<div class="menu-grid">
+<a class="menu-btn" href="https://app.bilalsadasub.com/dashboard/app" target="_blank" rel="noopener noreferrer"><div class="tx-icon-frame"><i class="fa-solid fa-wallet"></i></div><div>Bilal VTU wallet<small>Opens in your browser</small></div></a>
+<a class="menu-btn" href="https://meledata.ng/dashboard" target="_blank" rel="noopener noreferrer"><div class="tx-icon-frame"><i class="fa-solid fa-wallet"></i></div><div>Mele VTU wallet<small>Opens in your browser</small></div></a>
+<a class="menu-btn" href="https://gsubz.com/store/" target="_blank" rel="noopener noreferrer"><div class="tx-icon-frame"><i class="fa-solid fa-wallet"></i></div><div>Gsubz VTU wallet<small>Opens in your browser</small></div></a>
+</div>
+</section>
 </div>
 <script type="module" src="apiblance.js"></script>
 </body>
