@@ -1,4 +1,5 @@
 import { PROVIDER, PROVIDERS, extraFrom, callProvider as bilalCall } from './providers.js';
+import { notify } from './devhook.js';
 
 export { PROVIDER };
 export const callProvider = bilalCall;
@@ -337,7 +338,8 @@ export async function completeSuccess(context, reference, details, from) {
 
     await patchRow(env, reference, { status: 'success', message: snippet(d.message || ''), cost: info.cost, cost_known: known });
 
-    const task = bookkeeping(env, info);
+    const sent = d.extra && Object.keys(d.extra).length ? d.extra : extraFrom(row.request && row.request.kind, d.message, price);
+    const task = Promise.all([bookkeeping(env, info), notify(env, row, 'success', sent)]);
     if (typeof context.waitUntil === 'function') context.waitUntil(task);
     else await task;
 
@@ -365,6 +367,7 @@ export async function completeFailure(env, reference, message, from) {
     }
 
     await patchRow(env, reference, { status: 'failed', message: snippet(message || '') });
+    await notify(env, row, 'failed');
     return { done: true, row: row, balance: balance };
 }
 
@@ -443,7 +446,8 @@ export async function processPurchase(context, input) {
         debited = true;
         const balanceAfterDebit = Number(debit.data);
 
-        const request = order.request || { path: order.path, payload: order.payload };
+        let request = order.request || { path: order.path, payload: order.payload };
+        if (input.clientReference) request = Object.assign({ client_reference: input.clientReference }, request);
         const orderCost = positiveOrNull(typeof order.cost === 'function' ? null : order.cost);
         const opened = await openLog(env, {
             reference: reference,
