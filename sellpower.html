@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Electricity | AmanData Reseller</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+<link rel="stylesheet" href="sell.css">
+</head>
+<body class="shop amber">
+<script src="loader.js"></script>
+<main class="dash">
+<div class="topline"><a class="back" href="resellerdash.html" aria-label="Back to dashboard"><i class="fa-solid fa-arrow-left"></i></a><h1>Electricity</h1></div>
+<p class="hello">Hello, <b id="who"></b></p>
+<section class="wallet"><span>WALLET BALANCE</span><strong id="balance">₦ ••••</strong></section>
+<div class="discos" id="discos"></div>
+<form class="panel" id="form" method="post" novalidate hidden>
+<div class="picked"><span id="pickedName"></span><button type="button" class="chip" id="change">Change</button></div>
+<div class="quick" id="types"><button type="button" class="on" data-type="prepaid">Prepaid</button><button type="button" data-type="postpaid">Postpaid</button></div>
+<div class="field" id="meterField"><label for="meter">Meter number</label><div class="control"><i class="fa-solid fa-gauge"></i><input id="meter" inputmode="numeric" maxlength="20" autocomplete="off" placeholder=""></div></div><div class="field" id="amountField"><label for="amount">Amount</label><div class="control"><i class="fa-solid fa-naira-sign"></i><input id="amount" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="500 to 500,000"></div></div><div class="field"><label for="phone">Phone number (optional)</label><div class="control"><i class="fa-solid fa-phone"></i><input id="phone" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="08012345678"></div></div><p class="total" id="total"></p><button type="submit" class="btn btn-main wide">Pay Bill</button></form>
+<section id="result" hidden></section>
+</main>
+<div class="sheet" id="sheet" hidden><div>
+<h2>Confirm purchase</h2>
+<p id="summary"></p>
+<form id="pinForm" method="post" novalidate>
+<div class="field"><label for="pin">Transaction PIN (6 digits)</label><div class="control"><i class="fa-solid fa-key"></i><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+<button type="submit" class="btn btn-main wide">Pay now</button>
+</form>
+<button type="button" class="btn btn-line link wide" id="cancel">❌ Cancel</button>
+</div></div>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="sellpower.js"></script>
+</body>
+</html>

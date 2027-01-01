@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>History | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+<link rel="stylesheet" href="sell.css">
+</head>
+<body class="shop purple">
+<script src="loader.js"></script>
+<main class="dash">
+<div class="topline"><a class="back" href="resellerdash.html" aria-label="Back to dashboard"><i class="fa-solid fa-arrow-left"></i></a><h1>History</h1></div>
+<section class="wallet"><span>TOTAL SALES</span><strong id="sales">–</strong></section>
+<section class="plans">
+<div class="plan"><b>Profit earned</b><span id="profit">–</span></div>
+<div class="plan"><b>Referral bonus</b><span id="referral">–</span></div>
+<div class="plan"><b>Total deposits</b><span id="deposits">–</span></div>
+<div class="plan"><b>Total withdrawals</b><span id="withdrawals">–</span></div>
+</section>
+<div id="days"></div>
+<button type="button" class="btn btn-main wide" id="allBtn">All successful data sends</button>
+<section class="panel" id="all" hidden></section>
+</main>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="apihistory.js"></script>
+</body>
+</html>

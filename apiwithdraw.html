@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Withdraw | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+<link rel="stylesheet" href="sell.css">
+</head>
+<body class="shop green">
+<script src="loader.js"></script>
+<main class="dash">
+<div class="topline"><a class="back" href="resellerdash.html" aria-label="Back to dashboard"><i class="fa-solid fa-arrow-left"></i></a><h1>Withdraw</h1></div>
+<section class="wallet"><span>WALLET BALANCE</span><strong id="balance">₦ ••••</strong></section>
+<section class="panel" id="waitBox" hidden><p><i class="fa-solid fa-clock"></i> You have a pending withdrawal. You can request again after it is paid.</p></section>
+<form class="panel" id="form" method="post" novalidate hidden>
+<div class="field"><label for="amount">Amount</label><div class="control"><i class="fa-solid fa-naira-sign"></i><input id="amount" inputmode="numeric" maxlength="8" autocomplete="off"></div></div>
+<p class="total" id="total"></p>
+<p>A 1% withdrawal fee is removed from the amount.</p>
+<div class="field"><label for="bank">Bank</label><div class="control"><i class="fa-solid fa-building-columns"></i><select id="bank"><option value="">Choose bank</option></select></div></div>
+<div class="field"><label for="account">Account number</label><div class="control"><i class="fa-solid fa-hashtag"></i><input id="account" inputmode="numeric" maxlength="10" autocomplete="off"></div><span class="hint" id="accountName"></span></div>
+<div class="field"><label for="pin">Transaction PIN (6 digits)</label><div class="control"><i class="fa-solid fa-key"></i><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+<button type="submit" class="btn btn-main wide">Request withdrawal</button>
+</form>
+<section class="panel"><h2>History</h2><div id="history"></div></section>
+</main>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="apiwithdraw.js"></script>
+</body>
+</html>

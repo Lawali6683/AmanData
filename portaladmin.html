@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Portal users - AmanData</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="uix.css">
+<link rel="stylesheet" href="portaladmin.css">
+</head>
+<body>
+<div class="app-container" id="appContainer">
+<header><button type="button" class="btn-back" id="btnBack" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><img src="https://i.imgur.com/bNK9ccG.png" class="page-logo" alt="AmanData"><button type="button" class="btn-back" id="btnRefresh" aria-label="Refresh"><i class="fa-solid fa-rotate"></i></button></header>
+<section class="summary-card"><div class="summary-label">Portal accounts</div><div class="summary-balance"><span id="total">0</span> users</div></section>
+<div class="pa-stats" id="stats"></div>
+<section class="form-card"><h3 class="form-title">Leaders</h3><div id="leaders"></div></section>
+<section class="filter-tabs" id="tabs">
+<button type="button" class="tab-btn active" data-type="all">All</button>
+<button type="button" class="tab-btn" data-type="reseller">Reseller</button>
+<button type="button" class="tab-btn" data-type="api">API</button>
+<button type="button" class="tab-btn" data-type="new">New</button>
+</section>
+<section class="form-card"><input class="input" id="search" type="search" placeholder="Search name, business, phone or email" aria-label="Search"></section>
+<main class="history-list" id="list"></main>
+<button type="button" class="link-btn hidden" id="more">Show more</button>
+</div>
+<div class="pa-sheet hidden" id="sheet"><section class="form-card pa-box" id="box"></section></div>
+<script type="module" src="portaladmin.js"></script>
+</body>
+</html>

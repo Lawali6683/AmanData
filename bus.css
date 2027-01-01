@@ -1,0 +1,26 @@
+.auth{width:min(520px,100%);margin:0 auto;padding:18px 14px 40px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:22px 18px;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--amber),var(--orange))}
+.card-logo{width:96px;height:96px;object-fit:contain;margin:0 auto 8px}
+.card h1{font-size:22px;text-align:center}
+.card>p{text-align:center;color:var(--muted);margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:14px;padding:5px;margin-bottom:16px}
+.tabs button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--blue);color:#fff}
+.field{margin-bottom:13px}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.control{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:0 13px;background:var(--card)}
+.control:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.control>i{width:18px;color:var(--muted);text-align:center}
+.control input,.control select{flex:1;min-width:0;border:0;outline:0;background:transparent;height:48px;font-size:16px;color:var(--text)}
+.control option{background:var(--card)}
+.eye{border:0;background:transparent;color:var(--muted);height:44px;width:36px}
+.hint{display:block;min-height:0;font-size:12.5px;margin-top:4px}
+.field.good .control{border-color:var(--green)}
+.field.good .hint{color:var(--green)}
+.field.bad .control{border-color:var(--red)}
+.field.bad .hint{color:var(--red)}
+.wide{width:100%}
+.wide:disabled{opacity:.55;cursor:wait}
+.link{display:block;text-align:center;margin-top:14px;color:var(--blue);font-weight:600}
+[hidden]{display:none!important}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+</head>
+<body>
+<script src="loader.js"></script>
+<main class="dash" id="dash" hidden>
+<section class="welcome"><span id="greeting"></span><h1 id="business"></h1><span class="badge" id="badge"></span></section>
+<section class="panel">
+<p>Wallet balance</p>
+<div class="line"><span class="money" id="balance"></span><button type="button" class="icon-btn" id="eyeBtn" aria-label="Hide or show balance"></button></div>
+</section>
+<section class="panel">
+<h2><i class="fa-solid fa-building-columns"></i> Fund your wallet</h2>
+<div id="accounts"></div>
+<p>A 1% fee is removed from every deposit.</p>
+</section>
+<div class="services">
+<button type="button" class="svc green" data-page="apiwithdraw.html"><span><i class="fa-solid fa-money-bill-transfer"></i></span><b>Withdraw</b></button>
+<button type="button" class="svc purple" data-page="apihistory.html"><span><i class="fa-solid fa-clock-rotate-left"></i></span><b>History</b></button>
+<button type="button" class="svc cyan" data-page="apirefer.html"><span><i class="fa-solid fa-user-plus"></i></span><b>Referral</b></button>
+</div>
+<section class="choice" id="choices">
+<div class="panel"><h2><i class="fa-solid fa-store"></i> Become a Reseller</h2><p>Sell data, airtime, TV, exam pins and electricity from your dashboard.</p><button type="button" class="btn btn-hot wide" data-go="reseller">Upgrade to Reseller</button></div>
+<div class="panel"><h2><i class="fa-solid fa-code"></i> API Live (free)</h2><p>Connect your own website or app to AmanData.</p><button type="button" class="btn btn-main wide" data-go="api">Activate API</button></div>
+</section>
+<section id="resellerBox">
+<h2 class="ask">What would you like to sell?</h2>
+<div class="services">
+<button type="button" class="svc blue" data-page="selldata.html"><span><i class="fa-solid fa-database"></i></span><b>Data</b></button>
+<button type="button" class="svc green" data-page="sellairtime.html"><span><i class="fa-solid fa-mobile-screen-button"></i></span><b>Airtime</b></button>
+<button type="button" class="svc amber" data-page="sellpower.html"><span><i class="fa-solid fa-bolt"></i></span><b>Electricity</b></button>
+</div>
+<div class="services two">
+<button type="button" class="svc purple row2" data-page="selltv.html"><span><i class="fa-solid fa-tv"></i></span><b>TV Sub</b><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" class="svc red row2" data-page="sellexam.html"><span><i class="fa-solid fa-graduation-cap"></i></span><b>Exam Pin</b><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+</section>
+<section class="choice" id="apiBox">
+<div class="panel"><h2><i class="fa-solid fa-key"></i> API keys</h2><p>Test your integration, then create your live key.</p><button type="button" class="btn btn-main wide" data-page="apikeys.html">Open API keys</button></div>
+</section>
+</main>
+<button type="button" class="btn btn-main fab" id="menuFab" hidden><i class="fa-solid fa-grip"></i> Menu</button>
+<div class="sheet" id="menuSheet" hidden><div>
+<div class="menu-grid">
+<button type="button" class="action" data-go="home"><i class="fa-solid fa-house"></i>Home</button>
+<button type="button" class="action" data-go="reseller"><i class="fa-solid fa-store"></i>Reseller</button>
+<button type="button" class="action" data-go="api"><i class="fa-solid fa-code"></i>API</button>
+<button type="button" class="action" data-page="docs.html"><i class="fa-solid fa-book"></i>Developer</button>
+<button type="button" class="action" data-go="logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+</div>
+<button type="button" class="btn btn-line wide" data-close>Close</button>
+</div></div>
+<div class="sheet" id="confirmSheet" hidden><div>
+<h2 id="confirmTitle"></h2>
+<p id="confirmText"></p>
+<form id="confirmForm" method="post" novalidate>
+<div class="field"><label for="pin">Transaction PIN (6 digits)</label><div class="control"><i class="fa-solid fa-key"></i><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+<button type="submit" class="btn btn-main wide">Confirm</button>
+</form>
+<button type="button" class="link wide btn btn-line" data-close>❌ Cancel</button>
+</div></div>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="resellerdash.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forgot Password | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+</head>
+<body>
+<script src="loader.js"></script>
+<main class="auth">
+<div class="card">
+<img class="card-logo" src="https://i.imgur.com/whxemOg.png" alt="AmanData">
+<h1>Forgot password</h1>
+<p id="note">Enter your email and we will send you a reset link.</p>
+<form id="forgotForm" method="post" novalidate>
+<div class="field"><label for="email">Email</label><div class="control"><i class="fa-solid fa-envelope"></i><input id="email" type="email" autocomplete="email" autocapitalize="none"></div><small class="hint"></small></div>
+<button type="submit" class="btn btn-main wide" disabled><i class="fa-solid fa-paper-plane"></i> Send reset link</button>
+</form>
+<a class="btn btn-hot wide" id="openMail" href="https://mail.google.com" target="_blank" rel="noopener" hidden><i class="fa-solid fa-envelope-open"></i> Open Gmail</a>
+<a class="link" href="api.html#login">Back to login</a>
+</div>
+</main>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="forgot.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data API Nigeria | VTU API for Data, Airtime, TV, Exam and Electricity | AmanData</title>
+<meta name="description" content="AmanData Data API and VTU API for resellers and developers in Nigeria. MTN, Airtel, Glo and 9mobile data, airtime, DStv, GOtv, StarTimes, exam pins and electricity bills. See today's prices.">
+<meta name="author" content="AmanData">
+<meta name="theme-color" content="#0a1560">
+<link rel="canonical" href="https://amandata.com.ng/data-api.html">
+<meta property="og:title" content="AmanData API | One API, Multiple Services">
+<meta property="og:description" content="Data, airtime, TV, exam and electricity for resellers and developers in Nigeria.">
+<meta property="og:image" content="https://i.imgur.com/7xzKjGI.png">
+<meta property="og:url" content="https://amandata.com.ng/data-api.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link rel="apple-touch-icon" href="https://i.imgur.com/whxemOg.png">
+<link rel="preconnect" href="https://i.imgur.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"AmanData API","url":"https://amandata.com.ng/data-api.html","logo":"https://i.imgur.com/whxemOg.png","description":"Data API and VTU API in Nigeria for data, airtime, TV subscription, exam pins and electricity bills.","provider":{"@type":"Organization","name":"AmanData","url":"https://amandata.com.ng"}}</script>
+</head>
+<body>
+<script src="loader.js"></script>
+<main>
+<section class="wrap hero">
+<div>
+<span class="pill"><i class="fa-solid fa-bolt"></i> Data API for Nigeria</span>
+<h1>One API, <span>Multiple Services</span></h1>
+<p>Sell data, airtime, TV subscription, exam pins and electricity from one AmanData wallet. Join as a reseller, or connect your website and app as a developer.</p>
+<div class="actions">
+<a class="btn btn-main" href="api.html#register"><i class="fa-solid fa-user-plus"></i> Create account</a>
+<a class="btn btn-line" href="api.html#login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+<a class="btn btn-hot" href="#plans"><i class="fa-solid fa-tags"></i> Today's prices</a>
+</div>
+</div>
+<div class="poster"><img src="https://i.imgur.com/7xzKjGI.png" alt="AmanData API services" width="1024" height="1536"></div>
+</section>
+
+<section class="wrap section">
+<h2 class="title">What you can sell</h2>
+<p class="sub">One account for every service</p>
+<div class="grid">
+<div class="tile"><i class="fa-solid fa-wifi"></i><h3>Data</h3><p>SME, Gifting and more on every network.</p><div class="logos" data-logos="mtn,airtel,glo,9mobile"></div></div>
+<div class="tile"><i class="fa-solid fa-mobile-screen-button"></i><h3>Airtime VTU</h3><p>No added profit. ₦100 costs ₦100.</p><div class="logos" data-logos="mtn,airtel,glo,9mobile"></div></div>
+<div class="tile"><i class="fa-solid fa-tv"></i><h3>TV Subscription</h3><p>Renew decoder packages.</p><div class="logos" data-logos="dstv,gotv,startimes"></div></div>
+<div class="tile"><i class="fa-solid fa-graduation-cap"></i><h3>Exam Pins</h3><p>Result checker and registration pins.</p><div class="logos" data-logos="waec,neco,nabteb,jamb"></div></div>
+<div class="tile"><i class="fa-solid fa-lightbulb"></i><h3>Electricity</h3><p>Prepaid and postpaid meter payment.</p><div class="logos" data-logos="nepa"></div></div>
+<div class="tile"><i class="fa-solid fa-gift"></i><h3>Referral</h3><p>Earn 1% of the profit from your referral's successful sales.</p></div>
+</div>
+</section>
+
+<section class="wrap section" id="plans">
+<div class="banner"><img src="https://i.imgur.com/SQ76DFk.png" alt="Data, airtime, electricity and TV with one API" loading="lazy" width="1254" height="1254"></div>
+<h2 class="title">Today's data prices</h2>
+<p class="sub">Compare Customer, Reseller and API prices</p>
+<div class="plans" id="planList"></div>
+</section>
+
+<section class="wrap section" id="developers">
+<h2 class="title">Built for developers</h2>
+<p class="sub">Get all current data prices with one request. No key needed.</p>
+<div class="code"><div class="code-bar"><b>GET</b><button type="button" class="icon-btn" id="copyUrl" aria-label="Copy URL"><i class="fa-regular fa-copy"></i></button></div>https://amandata.com.ng/api/plans
+
+{
+  "success": true,
+  "code": 200,
+  "currency": "NGN",
+  "networks": [ { "name": "MTN", "plans": [ ... ] } ]
+}</div>
+</section>
+
+<section class="wrap section">
+<h2 class="title">Common questions</h2>
+<p class="sub">About the AmanData API</p>
+<details><summary>What is a Data API?</summary><p>It lets your website or app send data bundles automatically. Your system sends a request and receives a success or error reply.</p></details>
+<details><summary>Who is the reseller account for?</summary><p>For people who sell from their AmanData dashboard without writing code.</p></details>
+<details><summary>Who is the API account for?</summary><p>For developers who connect their own website or app to AmanData.</p></details>
+<details><summary>Which networks are supported?</summary><p>MTN, Airtel, Glo and 9mobile.</p></details>
+</section>
+</main>
+<footer class="foot"><div class="wrap">&copy; AmanData · API Developer Portal</div></footer>
+<script src="logos.js"></script>
+<script src="colorcode.js" defer></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

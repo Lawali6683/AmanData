@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login and Register | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+</head>
+<body>
+<script src="loader.js"></script>
+<main class="auth">
+<div class="card">
+<img class="card-logo" src="https://i.imgur.com/whxemOg.png" alt="AmanData">
+<h1 id="title">Welcome back</h1>
+<p>Reseller and API developer portal</p>
+<div class="tabs"><button type="button" id="tabLogin">Login</button><button type="button" id="tabRegister">Register</button></div>
+<form id="loginForm" method="post" novalidate>
+<div class="field"><label for="login_email">Email</label><div class="control"><i class="fa-solid fa-envelope"></i><input id="login_email" type="email" name="email" autocomplete="username" autocapitalize="none"></div><small class="hint"></small></div>
+<div class="field"><label for="login_password">Password</label><div class="control"><i class="fa-solid fa-lock"></i><input id="login_password" type="password" autocomplete="current-password"><button type="button" class="eye" aria-label="Show"><i class="fa-solid fa-eye"></i></button></div><small class="hint"></small></div>
+<button type="submit" class="btn btn-main wide" disabled><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+<a class="link" href="forgot.html">Forgot password?</a>
+</form>
+<form id="registerForm" method="post" novalidate hidden>
+<div class="field"><label for="business_name">Business name</label><div class="control"><i class="fa-solid fa-store"></i><input id="business_name" type="text" autocomplete="organization" maxlength="60"></div><small class="hint"></small></div>
+<div class="field"><label for="full_name">Full name</label><div class="control"><i class="fa-solid fa-user"></i><input id="full_name" type="text" autocomplete="name" maxlength="60"></div><small class="hint"></small></div>
+<div class="field"><label for="phone">Phone number</label><div class="control"><i class="fa-solid fa-phone"></i><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11"></div><small class="hint"></small></div>
+<div class="field"><label for="email">Email</label><div class="control"><i class="fa-solid fa-envelope"></i><input id="email" type="email" autocomplete="email" autocapitalize="none"></div><small class="hint"></small></div>
+<div class="field"><label for="pin">Transaction PIN (6 digits)</label><div class="control"><i class="fa-solid fa-key"></i><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button type="button" class="eye" aria-label="Show"><i class="fa-solid fa-eye"></i></button></div><small class="hint"></small></div>
+<div class="field"><label for="referral">Referral code (optional)</label><div class="control"><i class="fa-solid fa-gift"></i><input id="referral" type="text" maxlength="12" autocapitalize="characters" autocomplete="off"></div><small class="hint"></small></div>
+<div class="field"><label for="gender">Gender</label><div class="control"><i class="fa-solid fa-venus-mars"></i><select id="gender"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option></select></div><small class="hint"></small></div>
+<div class="field"><label for="password">Password</label><div class="control"><i class="fa-solid fa-lock"></i><input id="password" type="password" autocomplete="new-password" maxlength="72"><button type="button" class="eye" aria-label="Show"><i class="fa-solid fa-eye"></i></button></div><small class="hint"></small></div>
+<div class="field"><label for="confirm">Confirm password</label><div class="control"><i class="fa-solid fa-lock"></i><input id="confirm" type="password" autocomplete="new-password" maxlength="72"><button type="button" class="eye" aria-label="Show"><i class="fa-solid fa-eye"></i></button></div><small class="hint"></small></div>
+<button type="submit" class="btn btn-main wide" disabled><i class="fa-solid fa-user-plus"></i> Create account</button>
+</form>
+</div>
+</main>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="account.js"></script>
+</body>
+</html>

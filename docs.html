@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>API Documentation | AmanData Developers</title>
+<meta name="description" content="Integrate data, airtime, TV, exam pin and electricity payments with the AmanData API. JavaScript, PHP and Node.js examples, sandbox, response codes.">
+<meta name="theme-color" content="#0a1560">
+<link rel="canonical" href="https://amandata.com.ng/docs.html">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<script src="loader.js"></script>
+<main class="docs">
+<section class="intro glow">
+<h1>AmanData API</h1>
+<p>One endpoint, JSON in, JSON out. Sell data, airtime, TV, exam pins and electricity from your own system.</p>
+<div class="intro-actions"><a class="btn btn-hot" href="apikeys.html"><i class="fa-solid fa-key"></i> Get your key</a><a class="btn btn-ghost" href="#start"><i class="fa-solid fa-play"></i> Start</a></div>
+</section>
+<nav class="toc" id="toc" aria-label="Sections"></nav>
+<div class="env" role="group" aria-label="Environment">
+<button type="button" data-env="test" class="on"><i class="fa-solid fa-flask"></i> Sandbox</button>
+<button type="button" data-env="live"><i class="fa-solid fa-bolt"></i> Live</button>
+</div>
+<section class="doc glow" id="start">
+<h2>Quick start</h2>
+<ol class="steps">
+<li><b>Create an account</b><span><a href="api.html">Register</a>, then activate API Live from your dashboard.</span></li>
+<li><b>Get a test key</b><span>Open <a href="apikeys.html">API keys</a> and tap API Testing. Test keys never move money.</span></li>
+<li><b>Send a request</b><span>Copy any example below and replace <code>YOUR_KEY</code>.</span></li>
+<li><b>Go live</b><span>Tap Go Live, change the URL to <code>/api/v3</code> and fund your wallet. The test key is deleted.</span></li>
+</ol>
+</section>
+<section class="doc glow" id="auth">
+<h2>Request format</h2>
+<p>Every request is a <b>POST</b> with your key in the header and a JSON body. The <code>service</code> field says what you want.</p>
+<div class="url"><span class="method">POST</span><span data-url></span><button type="button" data-copyurl aria-label="Copy URL"><i class="fa-regular fa-copy"></i></button></div>
+<div class="scroll"><table><tbody>
+<tr><th>Authorization</th><td><code>Bearer YOUR_KEY</code></td></tr>
+<tr><th>Content-Type</th><td><code>application/json</code></td></tr>
+<tr><th>reference</th><td>Your unique order ID, 8 to 40 characters (letters, numbers, <code>_</code> <code>-</code>). Needed for every purchase and status check.</td></tr>
+</tbody></table></div>
+<p class="note"><i class="fa-solid fa-shield-halved"></i> Call the API from your server only. A key inside an app or web page can be stolen.</p>
+</section>
+<section class="doc glow" id="retry">
+<h2>Never charge twice</h2>
+<p>Save the <code>reference</code> before you send. If you get <b>pending</b>, a timeout or a reply that is not JSON, do not create a new order.</p>
+<ol class="steps">
+<li><b>Check it</b><span>Call <code>status</code> with the same reference.</span></li>
+<li><b>Get the result again</b><span>Sending the identical request with the same reference returns the saved result, including pins or tokens.</span></li>
+<li><b>Not found</b><span>If <code>status</code> returns 404, nothing was recorded. Send the same request again with the same reference.</span></li>
+</ol>
+</section>
+<div id="endpoints"></div>
+<section class="doc glow" id="prices">
+<h2>Price lists without a key</h2>
+<p>Open to any website or app. Send a <b>GET</b> request to read what is available now, with API prices. Results may be up to 5 minutes old.</p>
+<div class="scroll"><table><tbody>
+<tr><th>Data</th><td><code>https://amandata.com.ng/api/dataprice</code></td></tr>
+<tr><th>Airtime</th><td><code>https://amandata.com.ng/api/airtimeprice</code></td></tr>
+<tr><th>TV</th><td><code>https://amandata.com.ng/api/tvprice</code></td></tr>
+<tr><th>Exam</th><td><code>https://amandata.com.ng/api/examprice</code></td></tr>
+<tr><th>Electricity</th><td><code>https://amandata.com.ng/api/nepaprice</code></td></tr>
+</tbody></table></div>
+<p>The reply is <code>{"success": true, "items": ...}</code>. Use <code>plan_id</code>, <code>exam_id</code> or <code>disco</code> from it when you buy.</p>
+</section>
+<section class="doc glow" id="webhooks">
+<h2>Webhook</h2>
+<p>Save your https address on the API keys page. When a live order becomes <b>success</b> or <b>failed</b>, we send a POST to it. Failed means your money has been returned.</p>
+<div class="code">POST https://yoursite.com/webhook
+X-AmanData-Hash: amh_your_secret_hash
+X-AmanData-Signature: HMAC-SHA256 of the raw body, key = your hash
+
+{
+  "event": "transaction",
+  "reference": "order0001",
+  "status": "success",
+  "service": "data",
+  "title": "MTN 1GB to 08012345678",
+  "amount": 215,
+  "refunded": false
+}</div>
+<p>Check that <code>X-AmanData-Hash</code> equals the hash on your API keys page before you trust a message. Reply with status 200.</p>
+<p>A webhook can be delayed or missed. If you have no final result, send <code>{"service": "status", "reference": "order0001"}</code>. Never deliver or refund your own customer while the status is <b>pending</b>, and never send the same order again with a new reference.</p>
+</section>
+<section class="doc glow" id="codes">
+<h2>Response codes</h2>
+<p>Every reply has <code>success</code>, <code>code</code>, <code>status</code> and <code>message</code>. Decide with <code>status</code>: <b class="ok">success</b>, <b class="wait">pending</b> or <b class="bad">failed</b>.</p>
+<h3 class="ok">Success</h3>
+<div class="codes" id="good"></div>
+<h3 class="bad">Errors</h3>
+<div class="codes" id="errors"></div>
+</section>
+<section class="doc glow" id="sandbox">
+<h2>Sandbox tests</h2>
+<p>Use these phone numbers to test how your system handles each result. Any other number succeeds. Sandbox plans and balance are samples.</p>
+<div class="scroll"><table><tbody>
+<tr><th>08000000001</th><td><b class="bad">402</b> Not enough balance</td></tr>
+<tr><th>08000000002</th><td><b class="bad">422</b> Purchase failed</td></tr>
+<tr><th>08000000003</th><td><b class="wait">202</b> Pending</td></tr>
+</tbody></table></div>
+</section>
+<section class="doc glow help" id="support">
+<h2>Developer support</h2>
+<p>Send your <code>reference</code> and the response you received. Never send your key.</p>
+<a class="btn btn-main" href="https://wa.me/2347033963960?text=Hello%2C%20I%20need%20help%20with%20the%20AmanData%20API" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> 07033963960</a>
+</section>
+</main>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script src="docs.js"></script>
+<script src="colorcode.js"></script>
+</body>
+</html>

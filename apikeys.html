@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>API Keys | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+</head>
+<body>
+<script src="loader.js"></script>
+<main class="dash" id="page" hidden>
+<a class="btn btn-line" href="resellerdash.html"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+<section class="welcome"><h1>API keys</h1><span class="badge" id="badge"></span></section>
+<section class="panel" id="keyPanel" hidden>
+<h2>Your secret key</h2>
+<p>Keep it on your server only. Never put it in an app or web page.</p>
+<div class="code" id="keyText"></div>
+<div class="actions-row">
+<button type="button" class="action" id="showBtn"><i class="fa-solid fa-eye"></i>Show</button>
+<button type="button" class="action" id="copyKey"><i class="fa-regular fa-copy"></i>Copy key</button>
+<button type="button" class="action" id="newBtn"><i class="fa-solid fa-rotate"></i>New key</button>
+</div>
+</section>
+<section class="panel" id="urlPanel" hidden>
+<h2>Request URL</h2>
+<div class="code" id="urlText"></div>
+<button type="button" class="btn btn-line wide" id="copyUrl"><i class="fa-regular fa-copy"></i> Copy URL</button>
+<p>Example request</p>
+<div class="code" id="example"></div>
+</section>
+<section class="panel" id="hookPanel" hidden>
+<h2>Webhook</h2>
+<p>We send success or failed to this address, so your system knows the final result.</p>
+<form id="hookForm" method="post" novalidate>
+<div class="field"><label for="hookUrl">Your webhook URL</label><div class="control"><i class="fa-solid fa-link"></i><input id="hookUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/webhook"></div></div>
+<div class="field"><label for="hookPin">Transaction PIN (6 digits)</label><div class="control"><i class="fa-solid fa-key"></i><input id="hookPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+<button type="submit" class="btn btn-main wide">Save webhook</button>
+</form>
+<p>Your secret hash</p>
+<div class="code" id="hookSecret">amh_••••••••••••</div>
+<div class="actions-row">
+<button type="button" class="action" id="hookShow"><i class="fa-solid fa-eye"></i>Show</button>
+<button type="button" class="action" id="hookCopy"><i class="fa-regular fa-copy"></i>Copy hash</button>
+<button type="button" class="action" id="hookTest"><i class="fa-solid fa-paper-plane"></i>Send test</button>
+</div>
+</section>
+<button type="button" class="btn btn-main wide" id="testBtn"><i class="fa-solid fa-flask"></i> API Testing</button>
+<button type="button" class="btn btn-hot wide" id="liveBtn"><i class="fa-solid fa-bolt"></i> Go Live</button>
+</main>
+<div class="sheet" id="sheet" hidden><div>
+<h2 id="sheetTitle"></h2>
+<p id="sheetText"></p>
+<form id="sheetForm" method="post" novalidate>
+<div class="field"><label for="secret" id="secretLabel"></label><div class="control"><i class="fa-solid fa-lock"></i><input id="secret" type="password" autocomplete="off"></div></div>
+<button type="submit" class="btn btn-main wide">Confirm</button>
+</form>
+<button type="button" class="btn btn-line link wide" id="cancel">❌ Cancel</button>
+</div></div>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="apikeys.js"></script>
+<script type="module" src="apihook.js"></script>
+<script src="colorcode.js" defer></script>
+</body>
+</html>

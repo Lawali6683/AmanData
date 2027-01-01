@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Referral | AmanData API</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1560">
+<link rel="icon" href="https://i.imgur.com/whxemOg.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bus.css">
+<link rel="stylesheet" href="resellerdash.css">
+<link rel="stylesheet" href="sell.css">
+</head>
+<body class="shop blue">
+<script src="loader.js"></script>
+<main class="dash">
+<div class="topline"><a class="back" href="resellerdash.html" aria-label="Back to dashboard"><i class="fa-solid fa-arrow-left"></i></a><h1>Referral</h1></div>
+<section class="wallet"><span>PEOPLE YOU REFERRED</span><strong id="count">–</strong></section>
+<section class="panel"><p>You earn <b>1%</b> of the profit on every successful transaction made by people who register with your link.</p></section>
+<section class="panel" id="box" hidden>
+<h2>Your code</h2>
+<div class="receipt"><b id="code"></b><button type="button" class="icon-btn" id="copyCode" aria-label="Copy code"><i class="fa-regular fa-copy"></i></button></div>
+<h2>Your link</h2>
+<div class="receipt"><b id="link"></b><button type="button" class="icon-btn" id="copyLink" aria-label="Copy link"><i class="fa-regular fa-copy"></i></button></div>
+<h2>Scan to register</h2>
+<div id="qr" style="width:232px;margin:8px auto 0;padding:16px;background:#fff;border-radius:18px"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="logos.js"></script>
+<script src="header.js"></script>
+<script src="toast.js"></script>
+<script type="module" src="apirefer.js"></script>
+</body>
+</html>
