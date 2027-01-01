@@ -2,6 +2,17 @@
     var SHOW = 8;
     var LOGO = { mtn_plan: 'mtn', itel_data: 'airtel', glo_data: 'glo', '9mobile_data': '9mobile' };
     var list = document.getElementById('planList');
+    var style = document.createElement('style');
+    style.textContent = [
+        '#planList .row{grid-template-columns:minmax(0,.86fr) minmax(0,.94fr) repeat(3,minmax(0,1.07fr));gap:3px;padding-left:6px;padding-right:6px}',
+        '#planList .row>span{color:#0a1030;font-weight:800}',
+        '#planList .row .days{white-space:normal;line-height:1.25}',
+        '#planList .row .p-res{color:#8a4f00}',
+        '#planList .row .p-api{color:#05662f}',
+        '#planList .row-head>span{color:#000;font-weight:800;font-size:clamp(9.5px,2.75vw,12px)}',
+        '@media(max-width:345px){#planList .row{padding-left:3px;padding-right:3px;gap:2px}#planList .row>span{font-size:10.5px}#planList .row b{font-size:11.5px}#planList .row-head>span{font-size:8.5px}#planList .row .days{overflow-wrap:anywhere}}'
+    ].join('');
+    document.head.appendChild(style);
     var money = function (n) {
         return n === null ? '—' : '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
     };
