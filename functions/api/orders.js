@@ -1,7 +1,7 @@
 import { MSG, fail, firstRow, parseList, positiveOrNull, round2, pricingRule, serviceCharge, providerCost, processPurchase, PROVIDER } from './walletcore.js';
 import { tierPrices, API_SHARE, RESELLER_SHARE } from './pricing.js';
 import { liveCost } from './providers.js';
-import { dataCatalog } from './dataplans.js';
+import { dataCatalog, planDays } from './dataplans.js';
 import { answer, failed, NETWORKS, CABLES, EXAMS } from './apicore.js';
 
 const UNAVAILABLE = 'This item is temporarily unavailable.';
@@ -26,6 +26,7 @@ async function dataPlans(env, tier) {
         return Object.assign({}, item, {
             plan_id: item.id,
             name: String(item.plan.plan_name || ''),
+            days: planDays(item.plan),
             price: item.cost && prices ? prices[tier] : null,
             customer: item.price
         });
@@ -61,7 +62,7 @@ async function examItems(env, column, tier) {
     }).filter((p) => p.price !== null);
 }
 
-const PUBLIC_FIELDS = ['plan_id', 'exam_id', 'name', 'price', 'profile'];
+const PUBLIC_FIELDS = ['plan_id', 'exam_id', 'name', 'price', 'profile', 'days'];
 
 const publicList = (list) => list.map((p) => {
     const copy = {};
