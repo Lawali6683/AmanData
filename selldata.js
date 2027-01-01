@@ -6,7 +6,7 @@ let network = '';
 let plan = null;
 
 function draw() {
-    cards($('plans'), (all[network] || []).map((p) => ({ id: p.plan_id, name: p.name, price: p.price })), (chosen) => {
+    cards($('plans'), (all[network] || []).map((p) => ({ id: p.plan_id, name: p.name, days: p.days, price: p.price })), (chosen) => {
         plan = chosen;
         $('total').textContent = chosen.name + ' - ' + money(chosen.price);
         reveal('form');
