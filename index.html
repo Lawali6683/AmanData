@@ -875,6 +875,7 @@
             .menu-overlay.open .menu-item{opacity:1;transform:none;animation:none;}
         }
     </style>
+    <link rel="stylesheet" href="promo.css">
 </head>
 <body>
     <div class="scene" id="loadingScene">
@@ -945,7 +946,17 @@
                     <span class="menu-text"><b>For Developers</b><small>Robust API integration</small></span>
                     <i class="fa-solid fa-chevron-right menu-arrow"></i>
                 </button>
-                <button type="button" class="menu-item" data-target="contact" style="--i:7">
+                <a href="https://amandata.pages.dev/data-api" class="menu-item" style="--i:7">
+                    <span class="menu-ico"><i class="fa-solid fa-key"></i></span>
+                    <span class="menu-text"><b>API Portal</b><small>Connect your website or app</small></span>
+                    <i class="fa-solid fa-chevron-right menu-arrow"></i>
+                </a>
+                <a href="https://amandata.pages.dev/data-api" class="menu-item" style="--i:8">
+                    <span class="menu-ico"><i class="fa-solid fa-store"></i></span>
+                    <span class="menu-text"><b>Become a Reseller</b><small>Sell and earn from your dashboard</small></span>
+                    <i class="fa-solid fa-chevron-right menu-arrow"></i>
+                </a>
+                <button type="button" class="menu-item" data-target="contact" style="--i:9">
                     <span class="menu-ico"><i class="fa-solid fa-headset"></i></span>
                     <span class="menu-text"><b>Contact Us</b><small>We are here to help</small></span>
                     <i class="fa-solid fa-chevron-right menu-arrow"></i>
@@ -1062,6 +1073,21 @@
         </div>
         <div class="vtu-wrap">
             <img src="https://i.imgur.com/U5j25OV.jpeg" alt="AmanData VTU Services" class="vtu-img" loading="lazy" decoding="async">
+        </div>
+    </section>
+
+    <section class="page-section promo" id="partners">
+        <div class="section-head">
+            <span class="eyebrow">API &amp; Reseller</span>
+            <h2>Today's Data Prices</h2>
+            <p>Join as a reseller or connect your website with our API.</p>
+        </div>
+        <div class="promo-box">
+            <div id="promoSlider"></div>
+            <div class="promo-actions">
+                <a href="https://amandata.pages.dev/data-api" class="promo-btn api"><i class="fa-solid fa-code"></i>API<small>For developers</small></a>
+                <a href="https://amandata.pages.dev/data-api" class="promo-btn seller"><i class="fa-solid fa-store"></i>Reseller<small>For business owners</small></a>
+            </div>
         </div>
     </section>
 
@@ -1519,5 +1545,6 @@
         })();
     </script>
     
+<script src="promo.js" defer></script>
 </body>
 </html>
