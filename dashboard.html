@@ -849,6 +849,27 @@ body {
 .app-loading-screen.hidden {
     display: none;
 }
+.loading-problem {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 8%;
+    z-index: 102;
+    text-align: center;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.loading-problem button {
+    margin-top: 12px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 30px;
+    background: #ffffff;
+    color: #001233;
+    font-weight: 700;
+}
 .loading-watermark-logo {
     max-width: 140px;
     height: auto;
@@ -1051,7 +1072,7 @@ body {
                         <span class="service-title-lbl">Referral</span>
                         <i class="fa-solid fa-chevron-right service-arrow"></i>
                     </a>
-                    <a href="http://amandata.pages.dev/data-api" class="service-anchor-node wide srv-api">
+                    <a href="data-api.html" class="service-anchor-node wide srv-api">
                         <div class="service-icon-frame"><i class="fa-solid fa-code"></i></div>
                         <span class="service-title-lbl">API/ Reseller</span>
                         <i class="fa-solid fa-chevron-right service-arrow"></i>
@@ -1068,7 +1089,7 @@ body {
         </main>
 
         <nav class="bottom-nav-bar">
-            <a href="index.html" class="nav-item-anchor nav-home activ">
+            <a href="index.html" class="nav-item-anchor nav-home active">
                 <span class="nav-icon-bubble"><i class="fa-solid fa-house"></i></span>
                 <span class="nav-label">Home</span>
             </a>
@@ -1099,7 +1120,7 @@ body {
                 <a href="help.html" class="drawer-item-link"><i class="fa-solid fa-circle-question"></i> Help Hub</a>
                 <a href="referral.html" class="drawer-item-link"><i class="fa-solid fa-user-group"></i> Referrals</a>
                 <a href="buydata.html" class="drawer-item-link"><i class="fa-solid fa-database"></i> Buy Data</a>
-                <a href="card.html" class="drawer-item-link"><i class="fa-solid fa-mobile-screen-button"></i> Buy Airtime</a>
+                <a href="airtime.html" class="drawer-item-link"><i class="fa-solid fa-mobile-screen-button"></i> Buy Airtime</a>
                 <a href="exam.html" class="drawer-item-link"><i class="fa-solid fa-graduation-cap"></i> Exam Pin</a>
                 <a href="history.html" class="drawer-item-link"><i class="fa-solid fa-list-check"></i> Transactions</a>
                 <a href="profile.html" class="drawer-item-link"><i class="fa-solid fa-circle-user"></i> Profile</a>
@@ -1264,6 +1285,35 @@ body {
         function dragEnd() {
             isDragging = false;
         }
+    })();
+</script>
+
+<script>
+    (function () {
+        var reason = '';
+        window.addEventListener('error', function (event) {
+            var target = event.target;
+            if (target && target.tagName === 'SCRIPT') reason = 'A file could not be loaded: ' + target.getAttribute('src');
+            else if (event.message) reason = event.message + ' (' + String(event.filename || '').split('/').pop() + ':' + event.lineno + ')';
+        }, true);
+        window.addEventListener('unhandledrejection', function (event) {
+            reason = String(event.reason && event.reason.message || event.reason);
+        });
+        setTimeout(function () {
+            var loader = document.getElementById('appUniversalLoader');
+            if (!loader || getComputedStyle(loader).display === 'none') return;
+            var box = document.createElement('div');
+            var text = document.createElement('p');
+            var retry = document.createElement('button');
+            box.className = 'loading-problem';
+            text.textContent = reason || 'This page is taking too long to open.';
+            retry.type = 'button';
+            retry.textContent = 'Try again';
+            retry.addEventListener('click', function () { location.reload(); });
+            box.appendChild(text);
+            box.appendChild(retry);
+            loader.appendChild(box);
+        }, 15000);
     })();
 </script>
 
