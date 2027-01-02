@@ -35,7 +35,7 @@
 <a class="btn btn-main" href="api.html#register"><i class="fa-solid fa-user-plus"></i> Create account</a>
 <a class="btn btn-line" href="api.html#login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
 <a class="btn btn-hot" href="#plans"><i class="fa-solid fa-tags"></i> Today's prices</a>
-<a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> API Docs</a>
+<a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> API Documentation</a>
 <a class="btn btn-line" href="#about"><i class="fa-solid fa-circle-info"></i> About</a>
 </div>
 </div>
@@ -63,17 +63,21 @@
 </section>
 
 <section class="wrap section" id="developers">
-<h2 class="title">Built for developers</h2>
-<p class="sub">Get all current data prices with one request. No key needed.</p>
-<div class="code"><div class="code-bar"><b>GET</b><button type="button" class="icon-btn" id="copyUrl" aria-label="Copy URL"><i class="fa-regular fa-copy"></i></button></div>https://amandata.com.ng/api/plans
+<h2 class="title">Connect to the AmanData API</h2>
+<p class="sub">Send orders from your own website or app with your API key</p>
+<div class="code"><div class="code-bar"><b>POST</b><button type="button" class="icon-btn" id="copyUrl" aria-label="Copy URL"><i class="fa-regular fa-copy"></i></button></div>https://amandata.com.ng/api/v3
+
+Authorization: Bearer YOUR_KEY
+Content-Type: application/json
 
 {
-  "success": true,
-  "code": 200,
-  "currency": "NGN",
-  "networks": [ { "name": "MTN", "plans": [ ... ] } ]
+  "service": "data",
+  "network": "mtn",
+  "plan_id": "1",
+  "phone": "08012345678",
+  "reference": "order-000001"
 }</div>
-<div class="actions"><a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> Read the API documentation</a></div>
+<div class="actions" style="margin-top:14px"><a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> Read the API Documentation</a><a class="btn btn-hot" href="api.html#register"><i class="fa-solid fa-key"></i> Get your API key</a></div>
 </section>
 
 <section class="wrap section" id="about">
@@ -98,8 +102,8 @@
 <footer class="foot"><div class="wrap">&copy; AmanData · API Developer Portal</div></footer>
 <script src="logos.js"></script>
 <script src="colorcode.js" defer></script>
-<script src="header.js?v=3"></script>
+<script src="header.js?v=4"></script>
 <script src="toast.js"></script>
-<script src="home.js?v=3"></script>
+<script src="home.js?v=4"></script>
 </body>
 </html>
