@@ -43,7 +43,8 @@ function draw() {
     $('resellerBox').hidden = account.account_type !== 'reseller';
     $('apiBox').hidden = account.account_type !== 'api';
     $('dash').hidden = false;
-    $('menuFab').hidden = false;
+    $('dock').hidden = false;
+    document.body.dataset.kind = TYPES[account.account_type] ? account.account_type : 'new';
 }
 
 async function load() {
