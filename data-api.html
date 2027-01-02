@@ -21,6 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css?v=3">
+<style>.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(420px,100%);margin:0 auto}.hero-actions .btn{width:100%;min-height:54px;padding:0 10px}.hero-actions .btn-hot,.hero-actions .btn-docs{grid-column:1/-1}@media(min-width:940px){.hero-actions{margin:0}}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"AmanData API","url":"https://amandata.com.ng/data-api.html","logo":"https://i.imgur.com/whxemOg.png","description":"Data API and VTU API in Nigeria for data, airtime, TV subscription, exam pins and electricity bills.","provider":{"@type":"Organization","name":"AmanData","url":"https://amandata.com.ng"}}</script>
 </head>
 <body>
@@ -31,12 +32,11 @@
 <span class="pill"><i class="fa-solid fa-bolt"></i> Data API for Nigeria</span>
 <h1>One API, <span>Multiple Services</span></h1>
 <p>Sell data, airtime, TV subscription, exam pins and electricity from one AmanData wallet. Join as a reseller, or connect your website and app as a developer.</p>
-<div class="actions">
+<div class="actions hero-actions">
 <a class="btn btn-main" href="api.html#register"><i class="fa-solid fa-user-plus"></i> Create account</a>
 <a class="btn btn-line" href="api.html#login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
 <a class="btn btn-hot" href="#plans"><i class="fa-solid fa-tags"></i> Today's prices</a>
 <a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> API Documentation</a>
-<a class="btn btn-line" href="#about"><i class="fa-solid fa-circle-info"></i> About</a>
 </div>
 </div>
 <div class="poster"><img src="https://i.imgur.com/7xzKjGI.png" alt="AmanData API services" width="1024" height="1536"></div>
@@ -80,16 +80,6 @@ Content-Type: application/json
 <div class="actions" style="margin-top:14px"><a class="btn btn-docs" href="docs.html"><i class="fa-solid fa-book"></i> Read the API Documentation</a><a class="btn btn-hot" href="api.html#register"><i class="fa-solid fa-key"></i> Get your API key</a></div>
 </section>
 
-<section class="wrap section" id="about">
-<h2 class="title">About AmanData</h2>
-<p class="sub">Data and bill payments for resellers and developers in Nigeria</p>
-<div class="about">
-<div><i class="fa-solid fa-wallet"></i><p>One wallet pays for data, airtime, TV subscription, exam pins and electricity.</p></div>
-<div><i class="fa-solid fa-store"></i><p>Resellers sell from their dashboard. Developers connect their own website or app with the API.</p></div>
-<div><i class="fa-solid fa-shield-halved"></i><p>Dashboard purchases need your transaction PIN, and money for a failed order is returned to your wallet.</p></div>
-</div>
-</section>
-
 <section class="wrap section">
 <h2 class="title">Common questions</h2>
 <p class="sub">About the AmanData API</p>
@@ -102,8 +92,8 @@ Content-Type: application/json
 <footer class="foot"><div class="wrap">&copy; AmanData · API Developer Portal</div></footer>
 <script src="logos.js"></script>
 <script src="colorcode.js" defer></script>
-<script src="header.js?v=4"></script>
+<script src="header.js?v=5"></script>
 <script src="toast.js"></script>
-<script src="home.js?v=4"></script>
+<script src="home.js?v=5"></script>
 </body>
 </html>
