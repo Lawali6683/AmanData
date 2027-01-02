@@ -193,7 +193,7 @@ export async function onRequestPost(context) {
                     phone_number: data.phone,
                     pin: '',
                     referral_code: referralCode,
-                    referral_link: SITE + '/api.html?ref=' + referralCode,
+                    referral_link: SITE + '/api?ref=' + referralCode,
                     referred_by: data.referral || null,
                     register_date: new Date().toISOString(),
                     user_balance: '0.00',
