@@ -81,7 +81,7 @@
             var date = new Date(data.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' });
             list.innerHTML = '';
             data.networks.forEach(function (n) { list.appendChild(card(n, date)); });
-            if (location.hash === '#developers' || location.hash === '#about') document.querySelector(location.hash).scrollIntoView();
+            if (location.hash === '#developers') document.getElementById('developers').scrollIntoView();
         } catch (e) {
             list.innerHTML = '<p class="empty">Prices could not be loaded.<br><button type="button" class="btn btn-line" id="retry">Try again</button></p>';
             document.getElementById('retry').addEventListener('click', load);
