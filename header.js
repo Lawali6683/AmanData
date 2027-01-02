@@ -4,7 +4,7 @@
         ['data-api.html#plans', 'fa-tags', "Today's Prices", 'Customer, reseller and API', '#ff7a00', '#ffb000'],
         ['data-api.html#developers', 'fa-code', 'Developers', 'Connect your app to the API', '#0089c7', '#00c8ff'],
         ['docs.html', 'fa-book', 'API Documentation', 'Guides and code examples', '#0a1560', '#2f4bd6'],
-        ['data-api.html#about', 'fa-circle-info', 'About', 'What AmanData does', '#0b8f55', '#19c37d'],
+        ['about.html', 'fa-circle-info', 'About', 'What AmanData does', '#0b8f55', '#19c37d'],
         ['api.html#login', 'fa-right-to-bracket', 'Login', '', '#0a1560', '#0a52ff'],
         ['api.html#register', 'fa-user-plus', 'Register', '', '#d65f00', '#ff9d00']
     ];
@@ -17,6 +17,8 @@
     var menuItems = links.slice(0, -2).map(link).join('') + '<div class="auth">' + links.slice(-2).map(link).join('') + '</div>';
     var style = document.createElement('style');
     style.textContent = [
+        '.head .icon-btn i{pointer-events:none}',
+        '.head .icon-btn{touch-action:manipulation}',
         '.head .menu{display:none;position:absolute;left:10px;right:10px;top:calc(100% + 8px);flex-direction:column;gap:9px;padding:12px;max-height:calc(100vh - 90px);overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 55px rgba(10,21,96,.28)}',
         '.head .menu.open{display:flex;animation:adMenu .28s cubic-bezier(.16,1,.3,1)}',
         '.head .menu a{display:flex;flex:none;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:20px;color:var(--text);background:var(--card);background:linear-gradient(90deg,color-mix(in srgb,var(--a) 13%,var(--card)),var(--card) 85%);border:1px solid color-mix(in srgb,var(--a) 28%,transparent);transition:transform .15s,box-shadow .2s;animation:adItem .32s both}',
@@ -57,7 +59,7 @@
     function toggleMenu(open) {
         menu.classList.toggle('open', open);
         menuBtn.setAttribute('aria-expanded', String(open));
-        menuBtn.innerHTML = '<i class="fa-solid ' + (open ? 'fa-xmark' : 'fa-bars') + '"></i>';
+        menuBtn.firstElementChild.className = 'fa-solid ' + (open ? 'fa-xmark' : 'fa-bars');
     }
     themeBtn.addEventListener('click', function () {
         var name = AD.nextTheme();
@@ -65,7 +67,7 @@
     });
     menuBtn.addEventListener('click', function () { toggleMenu(!menu.classList.contains('open')); });
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) toggleMenu(false); });
-    document.addEventListener('click', function (e) { if (menu.classList.contains('open') && !head.contains(e.target)) toggleMenu(false); });
+    document.addEventListener('click', function (e) { if (menu.classList.contains('open') && !e.composedPath().includes(head)) toggleMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleMenu(false); });
     window.addEventListener('hashchange', function () {
         var now = (location.pathname.split('/').pop() || 'data-api').replace('.html', '') + location.hash;
